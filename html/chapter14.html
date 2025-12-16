@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>第 14 章：用 Common Crawl 做外挂语料——从海量网页到可检索知识库</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">基于 CC 的外挂 RAG 中文教程（目录与导航）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 1 章：总览——什么是“基于 CC 的外挂 RAG”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 2 章：CC 的工作方式与扩展面概览（你可以“挂”在哪里）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 3 章：CC 数据完整拆解——上下文堆栈、通信载荷与记忆模型</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 4 章：外挂 RAG 的架构设计——模块划分、接口契约与时序</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 5 章：数据摄取——从代码/文档到可检索语料</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 6 章：切分（Chunking）与索引策略——RAG 好坏的分水岭</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 7 章：向量化与向量库——Embedding 选择、存储结构与成本控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 8 章：检索与重排——从“能搜到”到“搜得准”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 9 章：与 CC 的集成实践——把外挂 RAG 变成 CC“可用的能力”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 10 章：参考实现（端到端）——从 0 写一个最小可用外挂 RAG</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 11 章：质量评估与回归测试——让 RAG 可量化、可迭代</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 12 章：安全、权限与合规——外挂 RAG 的防御工事</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 13 章：Common Crawl 数据全解——格式、索引与下载策略</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 14 章：用 Common Crawl 做外挂语料——从海量网页到可检索知识库</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 15 章：速查表与模板合集 (Cheat Sheets & Templates)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="14-common-crawl">第 14 章：用 Common Crawl 做外挂语料——从海量网页到可检索知识库</h1>
+<h2 id="1">1. 开篇段落</h2>
+<p>在第 13 章中，我们学会了如何“搬运” Common Crawl 的数据。现在，你的硬盘里可能已经躺着数百 GB 的 WET 文件。但请注意：<strong>原始的 Common Crawl 数据是“有毒”的。</strong></p>
+<p>如果你直接将这些数据喂给 Embedding 模型并存入向量库，你将面临“垃圾进，垃圾出”（GIGO）的灾难：</p>
+<ol>
+<li><strong>检索中毒</strong>：用户问“Python 教程”，结果检索出 SEO 内容农场的垃圾页面。</li>
+<li><strong>上下文浪费</strong>：Claude Code (CC) 的上下文窗口是昂贵的。如果检索到的片段充满了“点击这里”、“Cookie 政策”或乱码，你实际上是在浪费 token 并降低模型智商。</li>
+<li><strong>甚至安全风险</strong>：包含恶意 Prompt 注入的网页可能会诱导 CC 执行危险操作。</li>
+</ol>
+<p>本章将详细讲解如何构建一个工业级的<strong>数据清洗漏斗（Data Processing Funnel）</strong>。我们将深入探讨从域名过滤、文本去噪、质量评分到大规模去重的全流程。这一章的内容是将“公开数据”转化为“私有资产”的核心壁垒。</p>
+<hr />
+<h2 id="2">2. 数据处理漏斗：架构总览</h2>
+<p>处理 Common Crawl 数据的核心哲学是 <strong>“分层过滤，激进丢弃”</strong>。我们不需要索引整个互联网，只需要索引对目标领域最有价值的 1%。</p>
+<p>以下是一个工业级的数据处理流水线架构：</p>
+<div class="codehilite"><pre><span></span><code>[ 原始数据流 (WET Stream) ]  &lt;-- 吞吐量: ~100 MB/s (单节点)
+         |
+         v
++-----------------------------+
+| Layer 1: 粗筛 (Metadata)    | &lt;-- 成本极低
+| - 域名黑/白名单 (TLD/Domain)| 
+| - URL 模式过滤 (Regex)       | &lt;-- 过滤掉 60% 无用数据
+| - 语言检测 (Language ID)    |
++-----------------------------+
+         |
+         v
++-----------------------------+
+| Layer 2: 细洗 (Structure)   | &lt;-- 基于规则
+| - 样板代码移除 (Boilerplate)| 
+| - 短文本/低密度文本丢弃     | &lt;-- 过滤掉 20% 噪声
+| - 个人隐私信息 (PII) 擦除   |
++-----------------------------+
+         |
+         v
++-----------------------------+
+| Layer 3: 质检 (Semantics)   | &lt;-- 计算密集
+| - 困惑度 (Perplexity) 阈值  | 
+| - 敏感/有害内容分类         | &lt;-- 确保语料&quot;高智商&quot;且&quot;安全&quot;
++-----------------------------+
+         |
+         v
++-----------------------------+
+| Layer 4: 去重 (Global)      | &lt;-- 内存密集
+| - MinHash + LSH (模糊去重)  | 
+| - 权威性重排                | &lt;-- 消除 40%+ 的重复内容
++-----------------------------+
+         |
+         v
+[  黄金 RAG 语料库 (JsonL)  ]
+</code></pre></div>
+
+<hr />
+<h2 id="3-layer-1-url">3. Layer 1: 守门员——域名与 URL 策略</h2>
+<p>这是性价比最高的一层。在解压 WET 内容之前，甚至在下载 WARC 之前，就应该通过 URL 决定去留。</p>
+<h3 id="31-the-trust-spectrum">3.1 域名策略 (The Trust Spectrum)</h3>
+<p>在 RAG 场景下，我们通常采用 <strong>"白名单优先，黑名单兜底"</strong> 的混合策略。</p>
+<ul>
+<li>
+<p><strong>高信任白名单 (High-Trust Whitelist)</strong>：</p>
+<ul>
+<li><strong>策略</strong>：对于特定领域的 RAG（如编程辅助），只全量索引特定域名。</li>
+<li><strong>示例</strong>：<code>*.readthedocs.io</code>, <code>github.com</code>, <code>stackoverflow.com</code>, <code>docs.*.com</code>。</li>
+<li><strong>Rule of Thumb</strong>：如果你的目标是技术文档，<code>.edu</code> 和 <code>.gov</code> 并不总是好选择（包含大量无关行政文档），不如针对性的技术社区名单。</li>
+</ul>
+</li>
+<li>
+<p><strong>垃圾黑名单 (The UT1 Blacklist)</strong>：</p>
+<ul>
+<li><strong>资源</strong>：使用开源的 URL 过滤列表（如 UT1 list），屏蔽 <code>adult</code>, <code>gambling</code>, <code>malware</code> 分类。</li>
+<li><strong>SEO 农场</strong>：这是 RAG 的大敌。像 <code>geeksforgeeks</code> 的低质镜像站、自动生成的聚合站，必须手动加入黑名单。</li>
+</ul>
+</li>
+</ul>
+<h3 id="32-url-regex-is-your-friend">3.2 URL 模式过滤 (Regex Is Your Friend)</h3>
+<p>很多页面虽然是 HTML，但对 RAG 毫无价值。使用正则表达式快速剔除。</p>
+<p>| 过滤类型 | 典型特征 (Regex Pattern) | 理由 |</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">过滤类型</th>
+<th style="text-align: left;">典型特征 (Regex Pattern)</th>
+<th style="text-align: left;">理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>功能页</strong></td>
+<td style="text-align: left;"><code>/login</code>, <code>/cart</code>, <code>/signup</code>, <code>/search</code>, <code>/forgot-password</code></td>
+<td style="text-align: left;">动态交互页，无持久知识</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>索引页</strong></td>
+<td style="text-align: left;"><code>/tag/</code>, <code>/category/</code>, <code>/author/</code>, <code>/page/\d+</code></td>
+<td style="text-align: left;">仅仅是链接列表，正文密度低</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>非内容后缀</strong></td>
+<td style="text-align: left;"><code>\.xml$</code>, <code>\.json$</code>, <code>\.rss$</code>, <code>\.php$</code> (带参数)</td>
+<td style="text-align: left;">往往是配置或接口，而非文档</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>特定参数</strong></td>
+<td style="text-align: left;"><code>\?share=</code>, <code>\?lang=</code>, <code>\?print=</code></td>
+<td style="text-align: left;">重复页面的变体</td>
+</tr>
+</tbody>
+</table>
+<h3 id="33-language-identification">3.3 语言检测 (Language Identification)</h3>
+<p>Common Crawl 的元数据中提供了语言标签，但并不完全准确。<strong>必须进行二次校验。</strong></p>
+<ul>
+<li><strong>工具推荐</strong>：<ul>
+<li><strong>fastText</strong> (Facebook): 速度极快，精度高。</li>
+<li><strong>CLD3</strong> (Google): 针对短文本优化。</li>
+</ul>
+</li>
+<li><strong>策略</strong>：<ul>
+<li>计算文本的语言概率。</li>
+<li>如果 <code>Probability(Target_Lang) &lt; 0.8</code>，丢弃。</li>
+<li><strong>注意</strong>：技术文档中常夹杂大量英文代码。如果你的目标是中文 RAG，容忍高比例的英文（代码），或者使用专门针对 Code-Switching 优化的模型。</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="4-layer-2">4. Layer 2: 结构化清洗——去除“样板噪音”</h2>
+<p>WET 格式虽然去除了 HTML 标签，但保留了网页的视觉结构（换行符）。这导致页眉、页脚、侧边栏、广告词依然存在。这些被称为 <strong>Boilerplate（样板文本）</strong>。</p>
+<h3 id="41-line-based-heuristics">4.1 基于行的启发式规则 (Line-Based Heuristics)</h3>
+<p>由于 WET 是纯文本，我们无法使用 DOM 树去噪，必须依赖文本特征。遍历每一行，应用以下规则：</p>
+<ol>
+<li>
+<p><strong>页脚/版权特征</strong>：</p>
+<ul>
+<li>正则：<code>(?i)(copyright|©|all rights reserved|隐私政策|联系我们)</code></li>
+<li>动作：删除该行及后续所有行（通常页脚在最后）。</li>
+</ul>
+</li>
+<li>
+<p><strong>导航/菜单特征</strong>：</p>
+<ul>
+<li>特征：短文本，包含常见导航词，或者大量管道符 <code>|</code>、<code>&gt;</code>。</li>
+<li>示例：<code>首页 &gt; 产品 &gt; 软件</code> 或 <code>Login | Sign Up | Help</code></li>
+<li>规则：如果 <code>len(words) &lt; 5</code> 且包含导航符号，删除。</li>
+</ul>
+</li>
+<li>
+<p><strong>社交媒体噪音</strong>：</p>
+<ul>
+<li>特征：<code>Share on Facebook</code>, <code>Tweet this</code>, <code>点赞</code>, <code>评论</code>。</li>
+<li>动作：删除。</li>
+</ul>
+</li>
+</ol>
+<h3 id="42-block-filtering">4.2 文本密度与块过滤 (Block Filtering)</h3>
+<p>将文本按空行分割成“段落块（Paragraph Blocks）”。</p>
+<ul>
+<li><strong>Rule of Thumb</strong>：<ul>
+<li><strong>平均行长</strong>：如果一个块包含 10 行，但平均每行只有 3 个单词（典型的侧边栏链接列表），丢弃该块。</li>
+<li><strong>标点符号分布</strong>：自然语言的句子通常以 <code>.</code> <code>。</code> <code>！</code> <code>？</code> 结尾。如果一个块中 80% 的行都不以标点结尾，它很可能不是正文。</li>
+<li><strong>Javascript 残留</strong>：如果块中包含 <code>{ } function var</code> 等关键词密度过高，且不在代码块标记中，视为 JS 脚本残留，删除。</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="5-layer-3">5. Layer 3: 质量评估——让数据“高智商”</h2>
+<p>仅仅是“干净的文本”还不够，我们需要“有意义的文本”。</p>
+<h3 id="51-perplexity-filtering">5.1 困惑度过滤 (Perplexity Filtering)</h3>
+<p>这是 OpenAI 和 DeepMind 处理预训练数据的标准法。</p>
+<ul>
+<li><strong>原理</strong>：使用一个轻量级的语言模型（如 KenLM，训练于高质量 Wikipedia 语料）来评估一段文本的“自然程度”。</li>
+<li><strong>逻辑</strong>：<ul>
+<li><strong>低 PPL</strong>：常见的句子，语法通顺。 -&gt; <strong>保留</strong></li>
+<li><strong>极高 PPL</strong>：乱码、OCR 错误、随机关键词堆砌（SEO Spam）。 -&gt; <strong>丢弃</strong></li>
+<li><strong>异常低 PPL</strong>：极度重复的文本（如 "text text text text"）。 -&gt; <strong>丢弃</strong></li>
+</ul>
+</li>
+</ul>
+<h3 id="52-stopword-ratio">5.2 停用词比率 (Stopword Ratio)</h3>
+<ul>
+<li><strong>原理</strong>：自然语言（无论是中文还是英文）都包含一定比例的停用词（如 "的", "是", "the", "and"）。</li>
+<li><strong>规则</strong>：<ul>
+<li>如果一段文本中停用词占比 &lt; 20%，它很可能是一个<strong>列表、数据表或代码</strong>，而不是叙述性文档。</li>
+<li>对于 RAG 检索，叙述性文档（包含推理过程）通常比纯数据更有价值。</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="6-layer-4-deduplication">6. Layer 4: 大规模去重 (Deduplication)</h2>
+<p>互联网上 50% 的内容是重复的。如果不去重，你的 RAG 系统会变成“复读机”。</p>
+<h3 id="61-md5sha256">6.1 为什么 MD5/SHA256 不够用？</h3>
+<p>传统的哈希算法是“雪崩效应”的：改动一个标点符号，哈希值全变。
+网页常见情况：</p>
+<ul>
+<li>网页 A: <code>&lt;p&gt;Hello World&lt;/p&gt;</code></li>
+<li>网页 B: <code>&lt;p&gt;Hello World&lt;/p&gt;&lt;footer&gt;2024&lt;/footer&gt;</code></li>
+<li><strong>结论</strong>：MD5 认为它们完全不同，但在 RAG 看来它们就是重复的。</li>
+</ul>
+<h3 id="62-minhash-lsh">6.2 MinHash + LSH (局部敏感哈希)</h3>
+<p>这是工业界处理海量文本去重的标准方案。</p>
+<ol>
+<li><strong>Shingling</strong>：将文本切分为 N-gram 集合（例如 5-grams）。</li>
+<li><strong>MinHash</strong>：通过多个哈希函数生成文档的“签名”（Signature）。两个文档的签名相似度近似于它们的 Jaccard 相似度。</li>
+<li><strong>LSH (Locality Sensitive Hashing)</strong>：将签名分段索引。只有在同一个桶（Bucket）里的文档才需要进行具体的相似度对比。</li>
+</ol>
+<h3 id="63">6.3 权威性重排策略</h3>
+<p>当发现 10 个重复文档时，保留哪一个？</p>
+<ul>
+<li><strong>URL 长度</strong>：倾向于保留 URL 更短的（通常是原文，长 URL 往往归档或带参数的）。</li>
+<li><strong>HTTPS 优先</strong>：HTTPS 站点通常比 HTTP 站点维护得更好。</li>
+<li><strong>时间戳</strong>：通常保留<strong>最新</strong>抓取的版本（内容可能修正过），或者保留<strong>最早</strong>的版本（如果是为了原创性归因）。<strong>对于 RAG，推荐保留最新版。</strong></li>
+</ul>
+<hr />
+<h2 id="7-layer-5">7. Layer 5: 元数据封装与输出</h2>
+<p>清洗后的数据需要封装为标准 JSONL 格式，供 Ingest 脚本（第 5 章）使用。</p>
+<p><strong>关键字段规范：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;CC-MAIN-2024-10-...&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;text&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;清洗后的纯净正文...&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;metadata&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;source&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;common_crawl&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://example.com/docs/api&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;domain&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;example.com&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;API Documentation - Example&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;date_crawled&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2024-03-15T10:00:00Z&quot;</span><span class="p">,</span><span class="w"> </span>
+<span class="w">    </span><span class="nt">&quot;date_published&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2023-12-01&quot;</span><span class="p">,</span><span class="w"> </span><span class="c1">// (可选) 如果能从正文提取到</span>
+<span class="w">    </span><span class="nt">&quot;language&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;en&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;quality_score&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.87</span><span class="p">,</span><span class="w"> </span><span class="c1">// 根据 PPL 或规则打分</span>
+<span class="w">    </span><span class="nt">&quot;original_warc_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&lt;urn:uuid:...&gt;&quot;</span><span class="w"> </span><span class="c1">// 用于溯源</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>Rule of Thumb</strong>：务必保留 <code>date_crawled</code>。在 RAG 检索时，可以将其作为“时效性”特征，告诉 LLM：“这是 2021 年的信息，可能已过时。”</p>
+<hr />
+<h2 id="8">8. 本章小结</h2>
+<ul>
+<li><strong>漏斗思维</strong>：处理 CC 数据是“做减法”的艺术。你要做的不是“获取数据”，而是“剔除垃圾”。</li>
+<li><strong>正则 &gt; AI</strong>：在第一层过滤中，写好正则表达式比用 AI 模型快 1000 倍且便宜得多。</li>
+<li><strong>去重是关键</strong>：Near-Dedup (MinHash) 是区分“玩具 RAG”和“生产级 RAG”的分水岭。</li>
+<li><strong>元数据即上下文</strong>：没有 URL 和时间戳的文本，对 Claude Code 来说只是无根之木，无法进行有效的引用和事实核查。</li>
+</ul>
+<hr />
+<h2 id="9">9. 练习题</h2>
+<h3 id="_1">基础题</h3>
+<p><strong>Q1: 域名黑白名单策略</strong>
+假设你要构建一个“云原生技术 (Kubernetes/Docker)”的 RAG 知识库。</p>
+<ol>
+<li>请给出 3 个你会优先加入<strong>白名单</strong>的域名（或子域名模式）。</li>
+<li>请给出 2 个你绝对要加入<strong>黑名单</strong>的网站类型或特征。</li>
+</ol>
+<details>
+<summary>点击查看提示与参考答案</summary>
+<p><strong>提示</strong>：
+思考云原生技术的权威源头在哪里（官方文档、基金会）。反之，思考当你搜索报错信息时，哪些网站总是给你复制粘贴的无用废话。</p>
+<p><strong>参考答案</strong>：</p>
+<ol>
+<li><strong>白名单</strong>：<ul>
+<li><code>kubernetes.io</code> (及 <code>*.kubernetes.io</code>)</li>
+<li><code>docs.docker.com</code></li>
+<li><code>cncf.io</code> (云原生计算基金会博客/报告)</li>
+<li>(备选) <code>medium.com</code> 的特定组织账号（如 Netflix TechBlog），而不是全站。</li>
+</ul>
+</li>
+<li><strong>黑名单</strong>：<ul>
+<li><strong>代码聚合站</strong>：<code>coderanch.com</code>, <code>programcreek.com</code> (往往是无上下文的代码片段堆砌)。</li>
+<li><strong>SEO 问答镜像</strong>：任何将 StackOverflow 内容机器翻译或直接抓取并插入大量广告的站点。</li>
+</ul>
+</li>
+</ol>
+</details>
+<p><strong>Q2: 正则表达式实战</strong>
+你需要编写一个正则表达式，从 CC 的 URL 列表中剔除不适合做知识库的页面。
+要求剔除：</p>
+<ul>
+<li>图片文件 (.jpg, .png)</li>
+<li>压缩包 (.zip, .tar.gz)</li>
+<li>动态查询页 (search?q=...)</li>
+<li>录页 (login, signin)</li>
+</ul>
+<details>
+<summary>点击查看提示与参考答案</summary>
+<p><strong>提示</strong>：
+关注 URL 的后缀（extension）和路径中的关键词。</p>
+<p><strong>参考答案</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="gh">#</span> Python re 风格
+pattern = r&quot;.*\.(jpg|jpeg|png|gif|bmp|zip|tar|gz|rar|exe|iso)$|.*(search\?|/search/|/login|/signin|/signup|/cart).*&quot;
+</code></pre></div>
+
+<p><strong>解释</strong>：</p>
+<ul>
+<li><code>.*\.(...)$</code> 匹配以特定后缀结尾的 URL。</li>
+<li><code>.*(...).*</code> 匹配路径中包含特定关键词的 URL。</li>
+</ul>
+</details>
+<p><strong>Q3: 样板代码（Boilerplate）识别</strong>
+以下是从 WET 提取的三段文本块，请判断哪些应该被清洗掉，并说明理由。
+A. "2023-10-12 | By Admin | Comments (0)"
+B. "Pod 的生命周期包含 Pending, Running, Succeeded, Failed, Unknown 五种状态。"
+C. "主页 产品 解决方案 价格 关于我们"</p>
+<details>
+<summary>点击查看提示与参考答案</summary>
+<p><strong>提示</strong>：
+分析文本的信息密度、语法结构和是否具有导航属性。</p>
+<p><strong>参考答案</strong>：</p>
+<ul>
+<li><strong>A -&gt; 清洗</strong>：这是典型的文章元数据行（Meta Line），虽然有日期，但本身不是知识。</li>
+<li><strong>B -&gt; 保留</strong>：这是高质量的定义性陈述，包含完整的主谓宾结构。</li>
+<li><strong>C -&gt; 清洗</strong>：这是导航栏（Menu），缺乏语义连接词，全是名词堆砌。</li>
+</ul>
+</details>
+<h3 id="_2">挑战题</h3>
+<p><strong>Q4: 对抗“关键词填充” (SEO Spam)</strong>
+Common Crawl 中经常混入 SEO 垃圾页，这些页面为了骗取流量，会在正文中隐藏大量热门关键词（如 "Python tutorial free download bitcoin casino"）。
+仅靠正则很难发现它们。请设计一个基于<strong>统计特征</strong>的算法来识别并剔除这类页面。</p>
+<details>
+<summary>点击查看提示与参考答案</summary>
+<p><strong>提示</strong>：
+正常的语言具有一定的词频分布（Zipf 定律）。SEO 垃圾通常会有异常的词对共现（Word Co-occurrence）或极高的困惑度。</p>
+<p><strong>参考答案</strong>：</p>
+<ol>
+<li><strong>困惑度 (Perplexity, PPL)</strong>：使用 KenLM 模型计算文本 PPL。这类关键词堆砌的句子在语法上是不通顺的，PPL 会显著高于正常文本。设定阈值（如 PPL &gt; 1000）直接丢弃。</li>
+<li><strong>独特词比率 (Vocabulary Richness)</strong>：计算 <code>Unique Words / Total Words</code>。如果比率极低（一直在重复几个词），或者比率异常高（全是随机词，没有功能词连接），都是可疑的。</li>
+<li><strong>顶级高频词检查</strong>：统计该文档出现频率最高的 5 个词。如果其中包含 <code>casino</code>, <code>loan</code>, <code>sex</code>, <code>buy</code> 等垃圾词，且该文档并未被分类为相关主题，则判定为 Spam。</li>
+</ol>
+</details>
+<p><strong>Q5: 时效性与冲突处理</strong>
+你的 RAG 库中通过 CC 索引了关于 "React Router" 的文档。</p>
+<ul>
+<li>文档 A (Crawl Date: 2020) 说：使用 <code>Switch</code> 组件。</li>
+<li>文档 B (Crawl Date: 2024) 说：使用 <code>Routes</code> 组件（<code>Switch</code> 已废弃）。
+当用户问“怎么配置路由”时，如何确保 CC 不会产生幻觉或混淆？请提出<strong>存储层</strong>和<strong>检索层</strong>的解决方案。</li>
+</ul>
+<details>
+<summary>点击查看提示与参考答案</summary>
+<p><strong>提示</strong>：
+不仅要存数据还要存元数据。在检索时，要么过滤旧的，要么让 LLM 知道时间。</p>
+<p><strong>参考答案</strong>：</p>
+<ul>
+<li><strong>存储层</strong>：<ul>
+<li>必须在 Metadata 中存储 <code>crawl_date</code> 或从文中提取的 <code>publish_date</code>。</li>
+<li>在去重阶段，如果发现 URL 相同但内容不同，<strong>Upsert（覆盖）</strong> 旧数据，只保留最新版。</li>
+</ul>
+</li>
+<li><strong>检索层 (Retrieve &amp; Pack)</strong>：<ul>
+<li><strong>时间衰减重排 (Time-Decay Reranking)</strong>：在计算相关性分数时，加入时间因子，新文档加分。</li>
+<li><strong>Prompt 注入上下文</strong>：在组装 Prompt 时，显式带上时间：“[Reference 1 (Date: 2020-01)]: ... [Reference 2 (Date: 2024-03)]: ...”。并系统提示 CC：“如果存在冲突，优先采纳日期较新的信息”。</li>
+</ul>
+</li>
+</ul>
+</details>
+<p><strong>Q6: 构建代码感知的去重策略</strong>
+你正在做一个面向代码库的 RAG。你发现 Common Crawl 抓取了大量 GitHub 的镜像站或 Fork 仓库，导致同一个 <code>utils.py</code> 出现了 1000 次。
+使用标准的 MinHash 对代码去重效果佳，因为代码中只要改一个变量名或加一行注释，MinHash 签名就可能变化。请设计一种针对代码的更鲁棒的去重指纹算法。</p>
+<details>
+<summary>点击查看提示与参考答案</summary>
+<p><strong>提示</strong>：
+代码的本质是抽象语法树（AST）。去重应忽略变量名、注释和空白，只关注结构。</p>
+<p><strong>参考答案</strong>：</p>
+<ol>
+<li><strong>AST 提取</strong>：使用 <code>tree-sitter</code> 或 <code>ast</code> 模块将代码解析为抽象语法树 (AST)。</li>
+<li><strong>归一化 (Normalization)</strong>：<ul>
+<li>移除所有注释。</li>
+<li>将所有变量名替换为占位符（如 <code>VAR_1</code>, <code>VAR_2</code>）。</li>
+<li>将所有字符串字面量替换为 <code>STR_LITERAL</code>。</li>
+</ul>
+</li>
+<li><strong>结构指纹</strong>：对归一化后的代码序列计算哈希（如 SHA-256）。</li>
+<li><strong>效果</strong>：这样，即使开发者把 <code>def calculate_sum(a, b)</code> 改名为 <code>def add(x, y)</code>，只要逻辑结构没变，指纹就是一样的，从而实现高效去重。</li>
+</ol>
+</details>
+<hr />
+<h2 id="10-gotchas">10. 常见陷阱与错误 (Gotchas)</h2>
+<ol>
+<li>
+<p><strong>编码灾难 (Encoding Hell)</strong></p>
+<ul>
+<li><strong>现象</strong>：提取出的中文变成 <code>Ã©</code> 或 <code>ï¿½</code>。</li>
+<li><strong>原因</strong>：Common Crawl 的 WET 默认假设 UTF-8，但很多老旧中文网站是 GBK 或 Big5，且 HTTP Header 声明错误。</li>
+<li><strong>解决</strong>：不要盲目信任 WET。如果乱码率高，建议使用 <code>ftfy</code> (Fix Text For You) 库自动修复，或者回退到 WARC 格式，使用 <code>cchardet</code> 检测原始二进制流的编码。</li>
+</ul>
+</li>
+<li>
+<p><strong>PDF 解析的陷阱</strong></p>
+<ul>
+<li><strong>现象</strong>：WET 文件中包含 PDF 转换来的文本，但全是断行，单词被切断（如 <code>Pyt hon</code>）。</li>
+<li><strong>原因</strong>：CC 的自动 PDF 转文本工具对排版复杂的文档处理不佳。</li>
+<li><strong>Rule of Thumb</strong>：对于外挂 RAG，<strong>尽量过滤掉 WET 中的 PDF 内容</strong>（通过 content-type 判断）。PDF 通常需要专门的 Pipeline（如使用 OCR 或专门的 PDF 解析器）才能得到高质量文本，直接用 CC 的转换结果效果很差。</li>
+</ul>
+</li>
+<li>
+<p><strong>内存溢出 (OOM) 就在一瞬间</strong></p>
+<ul>
+<li><strong>错误</strong>：<code>all_hashes = set()</code>。试图把 10 亿个指纹放在 Python 的 Set 集合里。</li>
+<li><strong>解决</strong>：<ul>
+<li>使用 <strong>Redis</strong> 或 <strong>KeyDB</strong> 存储去重指纹。</li>
+<li>使用 <strong>Bloom Filter</strong> (布隆过滤器) 做第一层快速去重（极省内存，但有误判率）。</li>
+<li>或者使用 <strong>磁盘上的键值存储</strong> (如 RocksDB)。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Robots.txt 的“事后诸葛亮”</strong></p>
+<ul>
+<li><strong>风险</strong>：CC 抓取时网站允许抓取，但现在网站更新了 <code>robots.txt</code> 禁止 AI 使用。</li>
+<li><strong>建议</strong>：虽然 CC 数据在法律上通常被认为是合规的（Fair Use），但在构建企业级 RAG 时，如果你想规避风险，可以定期（如每月）检查源域名的 <code>robots.txt</code>，如果发现对方禁止了 <code>CCBot</code> 或 <code>GPTBot</code>，主动从你的索引中删除该域名的数据。</li>
+</ul>
+</li>
+</ol>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter13.html" class="nav-link prev">← 第 13 章：Common Crawl 数据全解——格式、索引与下载策略</a><a href="chapter15.html" class="nav-link next">第 15 章：速查表与模板合集 (Cheat Sheets & Templates) →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

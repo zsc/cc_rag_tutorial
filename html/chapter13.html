@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>第 13 章：Common Crawl 数据全解——格式、索引与下载策略</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">基于 CC 的外挂 RAG 中文教程（目录与导航）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 1 章：总览——什么是“基于 CC 的外挂 RAG”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 2 章：CC 的工作方式与扩展面概览（你可以“挂”在哪里）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 3 章：CC 数据完整拆解——上下文堆栈、通信载荷与记忆模型</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 4 章：外挂 RAG 的架构设计——模块划分、接口契约与时序</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 5 章：数据摄取——从代码/文档到可检索语料</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 6 章：切分（Chunking）与索引策略——RAG 好坏的分水岭</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 7 章：向量化与向量库——Embedding 选择、存储结构与成本控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 8 章：检索与重排——从“能搜到”到“搜得准”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 9 章：与 CC 的集成实践——把外挂 RAG 变成 CC“可用的能力”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 10 章：参考实现（端到端）——从 0 写一个最小可用外挂 RAG</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 11 章：质量评估与回归测试——让 RAG 可量化、可迭代</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter12.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 12 章：安全、权限与合规——外挂 RAG 的防御工事</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter13.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 13 章：Common Crawl 数据全解——格式、索引与下载策略</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter14.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 14 章：用 Common Crawl 做外挂语料——从海量网页到可检索知识库</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter15.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 15 章：速查表与模板合集 (Cheat Sheets & Templates)</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="13-common-crawl">第 13 章：Common Crawl 数据全解——格式、索引与下载策略</h1>
+<h2 id="1-pb">1. 开篇：面对 PB 级数据的“恐惧”与“贪婪”</h2>
+<p>在构建外挂 RAG 时，<strong>Common Crawl (CC)</strong> 代表了“贪婪”的极致——它几乎就是互联网本身。它是目前地球上最大的、免费开放的网页存档，每个月新增数以亿计的页面，总数据量达到 PB（拍字节）级别。</p>
+<p>对于 RAG 开发者而言，CC 既是宝库也是沼泽。</p>
+<ul>
+<li><strong>宝库</strong>：它包含了长尾知识、多语言语料、历史快照，这是封闭的 LLM 训练数据无法覆盖的盲区。</li>
+<li><strong>沼泽</strong>：如果你试图“下载下来再看”，你的带宽、存储和计算预算会在几小时内耗尽。其中 90% 的内容可能是 SEO 垃圾、重复页面、导航栏碎片或无法解析的乱码。</li>
+</ul>
+<p>本章的任务是教你<strong>“戴着手套解剖”</strong>。我们将深入 CC 的底层文件协议（WARC/WAT/WET），揭示如何利用高效的索引机制（CDX/Parquet）在不下载文件的情况下透视数据，并制定一套符合经济效益的获取策略。</p>
+<hr />
+<h2 id="2-cc-warc-wat-wet">2. CC 的数据解剖学：WARC, WAT, 与 WET</h2>
+<p>Common Crawl 的数据分发采用了一种标准化的分层结构。理解这种结构，是你决定“该请求哪个文件”的关键。</p>
+<h3 id="21">2.1 数据金字塔与转换流</h3>
+<p>CC 的处理流程是一个从“全量原始数据”到“高密度文本数据”的蒸馏过程。</p>
+<div class="codehilite"><pre><span></span><code><span class="k">[</span><span class="c"> 原始互联网 (The Live Web) </span><span class="k">]</span>
+<span class="c">       |</span>
+<span class="c">       v (Nutch/Browsertrix 爬虫)</span>
+<span class="c">       |</span>
+<span class="nb">+-----------------------------------------------------------+</span>
+<span class="c">| 1</span><span class="nt">.</span><span class="c"> WARC (Web ARChive) </span><span class="nb">-</span><span class="c"> &quot;母带&quot;                            |</span>
+
+<span class="c">| 1</span><span class="nt">.</span><span class="c"> WARC (Web ARChive) </span><span class="nb">-</span><span class="c"> &quot;母带&quot;                            |</span>
+<span class="c">| </span><span class="nb">---------------------------------------------------------</span><span class="c"> |</span>
+<span class="c">| 格式：ISO 28500 标准                                      |</span>
+<span class="c">| 内容：HTTP Request </span><span class="nb">+</span><span class="c"> HTTP Response (Header </span><span class="nb">+</span><span class="c"> Body)        |</span>
+<span class="c">| 体积：100% (压缩前极大)                                   |</span>
+<span class="c">| 特征：二进制安全，包含图片、PDF、HTML 源码、服务器指纹    |</span>
+
+<span class="nb">+-----------------------------------------------------------+</span>
+<span class="c">       |</span>
+<span class="c">       </span><span class="nb">+----------------------------+</span>
+<span class="c">       | (Java 提取程序)            | (Java 提取程序)</span>
+<span class="c">       v                            v</span>
+<span class="nb">+-----------------------+</span><span class="c">    </span><span class="nb">+-----------------------+</span>
+<span class="c">| 2</span><span class="nt">.</span><span class="c"> WAT (Metadata)     |    | 3</span><span class="nt">.</span><span class="c"> WET (Text Only)    |</span>
+
+<span class="c">| 2</span><span class="nt">.</span><span class="c"> WAT (Metadata)     |    | 3</span><span class="nt">.</span><span class="c"> WET (Text Only)    |</span>
+<span class="c">| </span><span class="nb">---------------------</span><span class="c"> |    | </span><span class="nb">---------------------</span><span class="c"> |</span>
+<span class="c">| 格式：JSON</span><span class="nb">-</span><span class="c">in</span><span class="nb">-</span><span class="c">WARC    |    | 格式：纯文本</span><span class="nb">-</span><span class="c">in</span><span class="nb">-</span><span class="c">WARC  |</span>
+<span class="c">| 内容：计算后的元数据  |    | 内容：提取后的正文    |</span>
+<span class="c">|       链接图谱        |    |       去标签、去脚本  |</span>
+<span class="c">|       HTML 结构统计   |    |       按视觉块分段    |</span>
+<span class="c">| 体积：~25%            |    | 体积：~15</span><span class="nb">-</span><span class="c">20%         |</span>
+<span class="c">| 用途：分类、筛选      |    | 用途：RAG 核心语料    |</span>
+
+<span class="nb">+-----------------------+</span><span class="c">    </span><span class="nb">+-----------------------+</span>
+</code></pre></div>
+
+<h3 id="22">2.2 深度解析：三种格式的内部细节</h3>
+<h4 id="a-warc-web-archive">A. WARC (Web ARChive) —— 互联网的数字琥珀</h4>
+<p>WARC 文件是多个 <strong>Record (记录)</strong> 的拼接。每个 Record 都有标准化的 Header。</p>
+<ul>
+<li><strong>典型结构</strong>：<ul>
+<li><code>WARC-Type</code>: <code>warcinfo</code> (文件头), <code>response</code> (服务器响应), <code>request</code> (爬虫请求), <code>metadata</code> (爬虫元数据)。</li>
+<li><code>WARC-Target-URI</code>: 抓取的原始 URL。</li>
+<li><code>Content-Type</code>: <code>application/http; msgtype=response</code>。</li>
+<li><strong>Payload</strong>: 紧接着 Header 的就是原始的 HTTP 响应流（包含 <code>HTTP/1.1 200 OK</code>、<code>Server: Apache</code> 等头信息，以及 <code>&lt;html&gt;...&lt;/html&gt;</code> 正文）。</li>
+</ul>
+</li>
+<li><strong>RAG 场景下的价值</strong>：<ul>
+<li><strong>高精度解析</strong>：当 WET 的文本提取逻辑破坏了关键格式（如代码块缩进、表格结构、数学公式 LaTeX）时，必须回溯 WARC 自行解析 HTML。</li>
+<li><strong>多模态 RAG</strong>：如果你需要提取图片 (<code>&lt;img&gt;</code> src) 或 PDF 文件，必须用 WARC。</li>
+</ul>
+</li>
+</ul>
+<h4 id="b-wat-web-archive-transformation-x">B. WAT (Web Archive Transformation) —— 数据的 X 光片</h4>
+<p>WAT 是从 WARC 中提取的元数据，封装在 JSON 格式中，但仍然包裹在 WARC 容器里。</p>
+<ul>
+<li><strong>核心字段 (Payload)</strong>：<ul>
+<li><code>Envelope</code>: 包含 WARC 头信息。</li>
+<li><code>Payload-Metadata</code>:<ul>
+<li><code>HTTP-Response-Metadata</code>: 包含 Header (Content-Length, Content-Type, ETag)。</li>
+<li><code>HTML-Metadata</code>: 及其重要！包含 <code>Head</code> (Title, Meta Keywords, OpenGraph Tags), <code>Links</code> (页面内所有外链的列表), <code>Structure</code> (HTML 标签的层级分布)。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>RAG 场景下的价值</strong>：<ul>
+<li><strong>垃圾过滤</strong>：通过 <code>Links</code> 数量判断是否为“链接农场”；通过 <code>HTML-Metadata</code> 中的文本/标签比率判断是否为有效内容页。</li>
+<li><strong>去重依据</strong>：<code>ETag</code> 或 Payload 的哈希值。</li>
+</ul>
+</li>
+</ul>
+<h4 id="c-wet-warc-encrypted-text-rag">C. WET (WARC Encrypted Text) —— RAG 的即食口粮</h4>
+<p><strong>这是 99% 的 RAG 项目应该关注的格式。</strong> 它不仅去掉了 HTML 标签，还尝试根据 DOM 结构将文本还原为人类阅读顺序。</p>
+<ul>
+<li><strong>格式特征</strong>：<ul>
+<li>文件扩展名 <code>.wetz</code> (GZIP 压缩)。</li>
+<li>内部依然是 WARC 记录结构，但 Payload 是纯文本。</li>
+<li><strong>分隔符</strong>：不同网页之间由 <code>WARC/1.0</code> 协议头分隔。</li>
+</ul>
+</li>
+<li><strong>潜在缺陷 (Gotchas)</strong>：<ul>
+<li><strong>导航栏残留</strong>：Home, About, Contact 等词汇经常出现在正文开头。</li>
+<li><strong>结构丢失</strong>：<code>&lt;h1&gt;</code> 和 <code>&lt;p&gt;</code> 在视觉上可能难以区分（取决于提取器版本）。</li>
+<li><strong>编码转换</strong>：虽然目标是 UTF-8，但源站的编码错误会被保留。</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p><strong>Rule of Thumb (选型法则)</strong>：
+<strong>默认起手 WET</strong>。
+如果你的 RAG 需要处理 <strong>编程代码</strong> (需要缩进)、<strong>科学论文</strong> (需要公式) 或 <strong>复杂表格</strong>，请立即升级为 <strong>下载 WARC + 自研 HTML 解析器</strong>，不要试图修复 WET。</p>
+</blockquote>
+<hr />
+<h2 id="3">3. 索引与导航：不下载也能“看见”数据</h2>
+<p>CC 提供了两种索引机制，让你在下载之前就能精准定位到具体的字节片段。</p>
+<h3 id="31-acdx-capture-index">3.1 索引机制 A：CDX (Capture Index)</h3>
+<p>这是一个基于 HTTP 的 API，允许你按 URL 模式进行行级查询。</p>
+<ul>
+<li><strong>工作原理</strong>：数据库存储了 <code>(URL, Timestamp) -&gt; (File_Path, Offset, Length, Digest)</code> 的映射。</li>
+<li><strong>查询能力</strong>：<ul>
+<li><strong>精确匹配</strong>：查 <code>example.com/foo</code>。</li>
+<li><strong>前缀匹配</strong>：查 <code>*.example.com/*</code> (所有子域名和路径)。</li>
+</ul>
+</li>
+<li><strong>返回字段详解</strong>：<ul>
+<li><code>urlkey</code>: 规范化后的 URL（忽略 http/https，翻转域名 <code>com,example</code> 以便于排序）。</li>
+<li><code>timestamp</code>: 抓取时间（YYYYMMDDHHMMSS）。</li>
+<li><code>digest</code>: <strong>内容指纹 (SHA-1)</strong>。这是 RAG 去重的核心字段。</li>
+<li><code>filename</code>: S3 上的相对路径 (e.g., <code>crawl-data/CC-MAIN-2023-50/...</code>).</li>
+<li><code>offset</code> / <code>length</code>: 文件中的位置和大小。</li>
+</ul>
+</li>
+</ul>
+<h3 id="32-bcolumnar-index-parquet">3.2 索引机制 B：Columnar Index (Parquet)</h3>
+<p>对于复杂的分析查询，CDX 力不从心。CC 提供了存储在 S3 上的 Parquet 格式索引，支持 SQL 查询（通过 AWS Athena 或 Spark）。</p>
+<ul>
+<li><strong>适用场景</strong>：<ul>
+<li>"给我所有 <code>.jp</code> 结尾的、HTTP 状态码为 200 的、内容语言被标记为日文的页面列表。"</li>
+<li>"统计过去一年哪个域名的页面更新最频繁。"</li>
+</ul>
+</li>
+<li><strong>RAG 筛选策略</strong>：
+    利用 Parquet 索引进行<strong>粗筛</strong> (例如：只保留特定的 TLDs 或 mime-type 为 <code>text/html</code> 的记录)，生成一份目标 URL 清单，然后再去下载数据。</li>
+</ul>
+<hr />
+<h2 id="4-range-request-s3">4. 下载与访问策略：Range Request 与 S3</h2>
+<p>有了索引（位置信息），下一步是获取数据。<strong>切记：不要下载整个文件。</strong></p>
+<h3 id="41-byte-serving">4.1 字节级切片 (Byte Serving)</h3>
+<p>CC 的文件（WARC/WET）虽然被压缩为 <code>.gz</code>，但它们是 <strong>Concatenated Gzip</strong> 格式。</p>
+<ul>
+<li>这意味着：多个 Gzip 块拼在一起。你可以解压文件的 <em>中间部分</em>，而不需要从头解压。</li>
+<li><strong>操作方法</strong>：
+    使用 HTTP <code>Range</code> 头。例如，索引告诉你数据在 <code>offset=1048576</code>, <code>length=5000</code>。</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="nf">GET</span> <span class="nn">/crawl-data/.../segment.warc.gz.wetz</span> <span class="kr">HTTP</span><span class="o">/</span><span class="m">1.1</span>
+<span class="na">Host</span><span class="o">:</span> <span class="l">data.commoncrawl.org</span>
+<span class="na">Range</span><span class="o">:</span> <span class="l">bytes=1048576-1053575</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>你将只收到这 5KB 的压缩数据。解压后即为该网页的完整内容。
+</code></pre></div>
+
+<h3 id="42-aws-s3">4.2 物理位置与成本控制 (AWS S3)</h3>
+<p>CC 数据托管在 AWS 公共数据集桶中 (<code>s3://commoncrawl/</code>)。</p>
+<ul>
+<li><strong>区域 (Region)</strong>: <strong><code>us-east-1</code> (N. Virginia)</strong>。</li>
+<li><strong>免费的定义</strong>：<ul>
+<li><strong>存储</strong>：你不需要付 S3 存储费。</li>
+<li><strong>GET 请求</strong>：如果你直接用 S3 API，请求费可能由请求者承担（量大时要注意）。如果是 HTTP 下载，CC 承担了部分费用，但有限制。</li>
+<li><strong>流量 (Data Transfer)</strong>：<strong>最关键的成本项</strong>。<ul>
+<li><strong>EC2 (us-east-1) -&gt; S3 (us-east-1)</strong>: <strong>流量免费</strong>。</li>
+<li><strong>Internet / 其他 Region -&gt; S3</strong>: <strong>按 AWS 标准流出费率计费</strong> (非常贵，$0.09/GB 起)。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<blockquote>
+<p><strong>Rule of Thumb (架构建议)</strong>：
+<strong>计算跟着数据走</strong>。</p>
+<ol>
+<li>在 AWS <code>us-east-1</code> 开一台 Spot 实例（如 <code>c7g.medium</code>）。</li>
+<li>在实例上运行脚本：查询索引 -&gt; Range Download -&gt; 解析清洗 -&gt; 提取 Chunk。</li>
+<li>只将最终清洗好的 JSONL（可能只有原大小的 1%）传回你的本地服务器或向量库。
+<strong>严禁</strong>：在本地笔记本上直接遍历下载 CC 数据。</li>
+</ol>
+</blockquote>
+<hr />
+<h2 id="5">5. 本章小结</h2>
+<ol>
+<li><strong>数据分层</strong>：<strong>WARC</strong> 是全息原始数据，<strong>WAT</strong> 是结构化元数据，<strong>WET</strong> 是 RAG 专用的纯文本。</li>
+<li><strong>索引为王</strong>：利用 <strong>CDX API</strong> 查单点，利用 <strong>Parquet + Athena</strong> 查批量。永远不要遍历文件列表。</li>
+<li><strong>精准手术</strong>：利用 <strong>Concatenated Gzip</strong> 和 <strong>HTTP Range</strong> 请求，只下载你需要的那个网页的几 KB 数据。</li>
+<li><strong>地理围栏</strong>：所有高带宽操作必须锁定在 AWS <strong><code>us-east-1</code></strong> 区域内进行，否则流量费会让你破产。</li>
+<li><strong>去重关键</strong>：利用索引中的 <code>digest</code> 字段，在下载前就剔除重复内容。</li>
+</ol>
+<hr />
+<h2 id="6">6. 练习题</h2>
+<h3 id="_1">基础题</h3>
+<p><strong>Q1: 格式选择</strong>
+你的 RAG 系统需要专门回答关于“网页加载速度优化”的问题，你需要分析每个网页的 HTTP 响应头中的 <code>Cache-Control</code> 和 <code>Server</code> 字段，以及页面 HTML 的压缩比。你应该使用哪种 CC 文件格式？</p>
+<details>
+<summary>点击查看参考答案</summary>
+<p><strong>答案：WAT (推荐) 或 WARC。</strong></p>
+<ul>
+<li><strong>提示</strong>：WET 文件已经丢弃了 HTTP 响应头，无法获取 <code>Cache-Control</code>。</li>
+<li><strong>WAT</strong>：包含了 <code>HTTP-Response-Metadata</code> (含 Headers) 和 Payload 的元数据 (含长度信息)，体积小，解析快，足以完成此分析。</li>
+<li><strong>WARC</strong>：包含所有信息，但下载体积大得多，如果是为了统计分析，WAT 性价比更高。</li>
+</ul>
+</details>
+<p><strong>Q2: 索引解读</strong>
+CDX 索引返回一条记录，其中 <code>status</code> 字段为 <code>301</code>。这代表什么？你在构建 RAG 语料时应该如何处理这条记录？</p>
+<details>
+<summary>点击查看参考答案</summary>
+<p><strong>答案：代表永久重定向 (Moved Permanently)。</strong></p>
+<ul>
+<li><strong>处理策略</strong>：<ol>
+<li><strong>跳过</strong>：通常 301 响应的 Body 是空的或只有一行跳转提示，没有实际知识价值。</li>
+<li><strong>追踪 (高级)</strong>：如果你的系统非常完善，可以读取其 <code>Location</code> 头，去抓取重定向后的新 URL。但在简单的 RAG 管道中，直接过滤掉非 200 状态码的记录是最安全的做法。</li>
+</ol>
+</li>
+</ul>
+</details>
+<p><strong>Q3: 范围下载</strong>
+为什么 Common Crawl 的 Gzip 文件可以从中间解压？这依赖于什么特性？</p>
+<details>
+<summary>点击查看参考答案</summary>
+<p><strong>答案：Concatenated Gzip (串联 Gzip) 特性。</strong></p>
+<ul>
+<li>标准 Gzip 是一个整体流。但 CC 将每个网页单独压缩成一个 Gzip 块，然后直接将这些二进制块首尾相连拼成一个大文件（<code>.warc.gz</code>）。</li>
+<li>Gzip 规范允许解压器处理这种串联流。因此，只要你知道某个块的起始字节，就可以将其视为一个独立的 Gzip 文件开始解压，而无需读取前面的字节。</li>
+</ul>
+</details>
+<h3 id="_2">挑战题</h3>
+<p><strong>Q4: 增量更新设计 (开放性)</strong>
+假设你已经基于 <code>CC-MAIN-2023-50</code> 构建了一个 RAG 知识库。现在 <code>CC-MAIN-2024-01</code> 发布了。请设计一个流程，将新数据合入知识库，要求：1. 不重复索引已有的网页内容；2. 能够更新那些内容发生了变化的旧网页。</p>
+<details>
+<summary>点击查看参考答案</summary>
+<p><strong>答案思路：</strong></p>
+<ol>
+<li><strong>准备指纹库</strong>：维护一个本地 KV 数据库 (如 Redis/RocksDB)，存储已索引的 <code>URL -&gt; Digest</code> 映射。</li>
+<li><strong>遍历新索引</strong>：查询 2024-01 的 Parquet/CDX 索引。</li>
+<li><strong>比对策略</strong>：<ul>
+<li><strong>URL 不存在</strong>：新网页 -&gt; <strong>下载并索引</strong>。</li>
+<li><strong>URL 存在，但 Digest 不同</strong>：网页内容已更新 -&gt; <strong>下载并索引</strong> (并在向量库中删除旧版本的 chunk，或标记版本)。</li>
+<li><strong>URL 存在，且 Digest 相同</strong>：网页未变 -&gt; <strong>直接跳过</strong> (Zero Cost)。</li>
+</ul>
+</li>
+<li><strong>注意事项</strong>：Digest 通常基于 SHA-1。虽然极低概率碰撞，但在 PB 级数据下是安全的。</li>
+</ol>
+</details>
+<p><strong>Q5: 跨语言清洗 (陷阱探测)</strong>
+你下载了一个标记为“中文”的 WET 文件片段，但解压后发现里面是乱码且穿插着日文片假名。可能的原因是什么？除了 CC 提供的 <code>languages</code> 字段，你还应该加什么检测手段？</p>
+<details>
+<summary>点击查看参考答案</summary>
+<p><strong>答案：</strong></p>
+<ul>
+<li><strong>原因</strong>：<ol>
+<li><strong>编码误判</strong>：源网页可能是 GBK 或 Shift-JIS，但服务器声明是 UTF-8，或者 CC 的转换流程未能正确识别非 UTF-8 编码，导致 "Mojibake" (乱码)。</li>
+<li><strong>内容混合</strong>：页面可能是“多语言列表”或机器翻译生成的垃圾页。</li>
+</ol>
+</li>
+<li><strong>补充检测手段</strong>：<ol>
+<li><strong>cld2 / cld3 / fasttext</strong>：在本地对提取后的文本再次运行语言检测模型。</li>
+<li><strong>ftfy (Fix Text For You)</strong>：使用 Python 的 <code>ftfy</code> 库尝试自动修复常见的编码错误（如将 UTF-8 字节解释为 Latin-1 导致的乱码）。</li>
+<li><strong>Unicode 范围过滤</strong>：统计中文字符 (CJK Unified Ideographs) 的占比，如果低于阈值（如 50%），则丢弃该段落。</li>
+</ol>
+</li>
+</ul>
+</details>
+<hr />
+<h2 id="7-gotchas">7. 常见陷阱与错误 (Gotchas)</h2>
+<h3 id="1-content-length">1. 信 <code>Content-Length</code></h3>
+<ul>
+<li><strong>陷阱</strong>：HTTP Header 里的 <code>Content-Length</code> 经常是错的，或者是压缩前的大小，或者是压缩后的大小，很不统一。</li>
+<li><strong>对策</strong>：永远以 CDX 索引中提供的 <code>length</code> 字段为准来设定 Range Request 的范围。</li>
+</ul>
+<h3 id="2-404-soft-404">2. “软 404” (Soft 404)</h3>
+<ul>
+<li><strong>陷阱</strong>：HTTP 状态码是 200，但页面内容是“您访问的页面不存在，请返回首页”。</li>
+<li><strong>影响</strong>：你的 RAG 检索结果里会出现大量这种无意义的废话。</li>
+<li><strong>对策</strong>：在清洗阶段建立“垃圾话术黑名单”（如 "Page not found", "404 Error", "您访问的..."），如果页面正文极短且包含这些词，直接丢弃。</li>
+</ul>
+<h3 id="3-dns">3. DNS 腐烂与域名抢注</h3>
+<ul>
+<li><strong>陷阱</strong>：你索引了 2015 年的数据。用户检索时，CC 给出了引用链接。用户点击链接，却跳转到了博彩网站。</li>
+<li><strong>原因</strong>：原域名过期，被黑灰产抢注。</li>
+<li><strong>对策</strong>：外挂 RAG 必须明确标注“<strong>数据来源时间</strong>”。在展示引用链接时，最好链接到 <code>web.archive.org</code> (Wayback Machine) 的对应快照，而不是原始链接，以保证安全性。</li>
+</ul>
+<h3 id="4-json-wet-json">4. JSON 解析错误 (WET 并非 JSON)</h3>
+<ul>
+<li><strong>陷阱</strong>：很多新手写代码试图用 <code>json.load()</code> 读取 WET 文件。</li>
+<li><strong>现实</strong>：WET 是纯文本格式，只有 WAT 是 JSON。WET 需要按行读取，或者按 <code>WARC/1.0</code> 标头进行正则分割。</li>
+</ul>
+<hr />
+<p><a href="chapter12.html">&lt; 第 12 章：安全、权限与合规</a> | <a href="chapter14.html">第 14 章：用 Common Crawl 做外挂语料 &gt;</a></p>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter12.html" class="nav-link prev">← 第 12 章：安全、权限与合规——外挂 RAG 的防御工事</a><a href="chapter14.html" class="nav-link next">第 14 章：用 Common Crawl 做外挂语料——从海量网页到可检索知识库 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>
