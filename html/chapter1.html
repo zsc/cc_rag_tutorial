@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>第 1 章：总览——什么是“基于 CC 的外挂 RAG”</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">基于 CC 的外挂 RAG 中文教程（目录与导航）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 1 章：总览——什么是“基于 CC 的外挂 RAG”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 2 章：CC 的工作方式与扩展面概览（你可以“挂”在哪里）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 3 章：CC 数据完整拆解——上下文堆栈、通信载荷与记忆模型</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 4 章：外挂 RAG 的架构设计——模块划分、接口契约与时序</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 5 章：数据摄取——从代码/文档到可检索语料</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 6 章：切分（Chunking）与索引策略——RAG 好坏的分水岭</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 7 章：向量化与向量库——Embedding 选择、存储结构与成本控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 8 章：检索与重排——从“能搜到”到“搜得准”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 9 章：与 CC 的集成实践——把外挂 RAG 变成 CC“可用的能力”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 10 章：参考实现（端到端）——从 0 写一个最小可用外挂 RAG</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 11 章：质量评估与回归测试——让 RAG 可量化、可迭代</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="1-cc-rag">第 1 章：总览——什么是“基于 CC 的外挂 RAG”</h1>
+<h2 id="11">1.1 开篇段落：重新定义“外挂”</h2>
+<p>欢迎来到 <strong>基于 CC 的外挂 RAG</strong> 实战教程。</p>
+<p>你正在使用的 <strong>Claude Code (CC)</strong> 本质上是一个运行在终端里的<strong>代码智能体（Coding Agent）</strong>。它不同于网页版的 Claude.ai —— 它能读写你的本地文件、运行终端命令、甚至提交 Git。</p>
+<p>但是，当你试图让它接手一个庞大的遗留项目，或者让它基于公司内部未公开的框架写代码时，你会撞上“认知墙”：</p>
+<ol>
+<li><strong>它看不见</strong>：它只能看见当前目录下 <code>ls</code> 能列出的文件，而且一旦项目超过几百个文件，它无法全量阅读。</li>
+<li><strong>它记不住</strong>：虽然它的上下文窗口（Context Window）很大（如 200k token），但每一轮对话都把几十万字的代码塞进去，既昂贵（Token 费爆炸）又缓慢（首字延迟变高），而且容易导致模型“注意力涣散”。</li>
+</ol>
+<p>本章将带你构建一个<strong>“外挂大脑”</strong>。
+所谓的<strong>“外挂（Sidecar）”</strong>，是指我们不修改 CC 的内核，不把所有文档一次性写死在 Prompt 里，而是搭建一个<strong>旁路服务</strong>。
+当 CC 觉得“这一题超纲了”或者“我需要查阅 Payment 模块的定义”时，它会像通过对讲机呼叫总部一样，调用你的服务，获取精准的情报。</p>
+<p><strong>本章目标</strong>：</p>
+<ul>
+<li>建立正确的<strong>系统世界观</strong>：分清 CC（大脑）、工具（手）和 RAG（图书馆）的边界。</li>
+<li>掌握<strong>全链路数据流</strong>：看透一个 Query 如何在系统里流转并变形。</li>
+<li>明确 <strong>MVP（最小行性产品）</strong> 的功能范围。</li>
+</ul>
+<hr />
+<h2 id="12">1.2 核心架构与设计哲学</h2>
+<h3 id="121">1.2.1 为什么是“外挂”而不是“微调”或“全量上下文”？</h3>
+<p>在工程实践中，我们遵循 <strong>“上下文经济学（Context Economics）”</strong>：</p>
+<p>| 方案 | 描述 | 缺点 | 适用场景 |</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">方案</th>
+<th style="text-align: left;">描述</th>
+<th style="text-align: left;">缺点</th>
+<th style="text-align: left;">适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>全量上下文 (Context Stuffing)</strong></td>
+<td style="text-align: left;">把所有文档/代码 <code>cat</code> 进对话</td>
+<td style="text-align: left;">贵、慢、干扰推理、有物理上限</td>
+<td style="text-align: left;">小型脚本、单文件修改</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>微调 (Fine-tuning)</strong></td>
+<td style="text-align: left;">拿私有代码重新训练模型</td>
+<td style="text-align: left;">极其昂贵、更新极慢（无法反映昨天的 commit）、丧失通用能力</td>
+<td style="text-align: left;">行业垂直大模型</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>外挂 RAG (External RAG)</strong></td>
+<td style="text-align: left;"><strong>按需检索，动态注入</strong></td>
+<td style="text-align: left;">需要开发额外的工程组件</td>
+<td style="text-align: left;"><strong>中大型项目、企业级知识库</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Rule of Thumb #1: 动态加载原则</strong></p>
+<blockquote>
+<p><strong>CC 的上下文窗口是 RAM（内存），你的 RAG 是 SSD（硬盘）。</strong>
+永远不要试图把硬盘里的东西全塞进内存。只有当前正在运行“进程”（用户的具体问题）所需的数据，才会被调入内存。</p>
+</blockquote>
+<h3 id="122-the-anatomy-of-a-request">1.2.2 端到端数据流详解 (The Anatomy of a Request)</h3>
+<p>这是一个代码智能体（Agent）特有的 RAG 流程，它比传统的“一问一答”更复杂，因为包含<strong>工具调用（Tool Use）</strong>。</p>
+<p>请仔细阅读下方的 ASCII 流程图，这将是你后续开发的心智地图：</p>
+<div class="codehilite"><pre><span></span><code><span class="w">      </span><span class="p">[</span><span class="n">User</span><span class="w"> </span><span class="n">Terminal</span><span class="p">]</span><span class="w">                       </span><span class="p">[</span><span class="n">Your</span><span class="w"> </span><span class="n">Local</span><span class="o">/</span><span class="n">Remote</span><span class="w"> </span><span class="n">Server</span><span class="p">]</span>
+<span class="w">             </span><span class="o">|</span>
+<span class="w">             </span><span class="n">v</span>
+<span class="o">+---------------------------+</span><span class="w">       </span><span class="o">+----------------------------------+</span>
+<span class="o">|</span><span class="w">      </span><span class="n">Claude</span><span class="w"> </span><span class="n">Code</span><span class="w"> </span><span class="p">(</span><span class="n">CC</span><span class="p">)</span><span class="w">     </span><span class="o">|</span><span class="w">       </span><span class="o">|</span><span class="w">         </span><span class="n">External</span><span class="w"> </span><span class="n">RAG</span><span class="w"> </span><span class="n">System</span><span class="w">      </span><span class="o">|</span>
+
+<span class="o">|</span><span class="w">      </span><span class="n">Claude</span><span class="w"> </span><span class="n">Code</span><span class="w"> </span><span class="p">(</span><span class="n">CC</span><span class="p">)</span><span class="w">     </span><span class="o">|</span><span class="w">       </span><span class="o">|</span><span class="w">         </span><span class="n">External</span><span class="w"> </span><span class="n">RAG</span><span class="w"> </span><span class="n">System</span><span class="w">      </span><span class="o">|</span>
+<span class="o">|---------------------------|</span><span class="w">       </span><span class="o">|----------------------------------|</span>
+<span class="o">|</span><span class="w"> </span><span class="mf">1.</span><span class="w"> </span><span class="n">用户指令</span><span class="o">:</span><span class="w">               </span><span class="o">|</span><span class="w">       </span><span class="o">|</span><span class="w">                                  </span><span class="o">|</span>
+<span class="o">|</span><span class="w"> </span><span class="s">&quot;怎么用内部的 Auth 库?&quot;</span><span class="w">    </span><span class="o">|</span><span class="w">       </span><span class="o">|</span><span class="w">                                  </span><span class="o">|</span>
+<span class="o">|</span><span class="w">                           </span><span class="o">|</span><span class="w">       </span><span class="o">|</span><span class="w">                                  </span><span class="o">|</span>
+<span class="o">|</span><span class="w"> </span><span class="mf">2.</span><span class="w"> </span><span class="n">思考</span><span class="w"> </span><span class="p">(</span><span class="n">Chain</span><span class="w"> </span><span class="n">of</span><span class="w"> </span><span class="n">Thought</span><span class="p">)</span><span class="o">|</span><span class="w">       </span><span class="o">|</span><span class="w">                                  </span><span class="o">|</span>
+<span class="o">|</span><span class="w"> </span><span class="s">&quot;我没在当前目录看到 Auth,  |       |                                  |</span>
+<span class="o">|</span><span class="w">  </span><span class="n">我需要检索知识库</span><span class="p">...</span><span class="s">&quot;      |       |                                  |</span>
+<span class="o">|</span><span class="w">                           </span><span class="o">|</span><span class="w">       </span><span class="o">|</span><span class="w">                                  </span><span class="o">|</span>
+<span class="o">|</span><span class="w"> </span><span class="mf">3.</span><span class="w"> </span><span class="n">构造工具调用</span><span class="w"> </span><span class="p">(</span><span class="n">Action</span><span class="p">)</span><span class="w">   </span><span class="o">|------&gt;</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="mf">4.</span><span class="w"> </span><span class="n">接收请求</span><span class="w"> </span><span class="p">(</span><span class="n">Receive</span><span class="p">)</span><span class="w">            </span><span class="o">|</span>
+<span class="o">|</span><span class="w"> </span><span class="n">tool</span><span class="o">:</span><span class="w"> </span><span class="err">`</span><span class="n">search_docs</span><span class="err">`</span><span class="w">       </span><span class="o">|</span><span class="w"> </span><span class="n">JSON</span><span class="w">  </span><span class="o">|</span><span class="w">    </span><span class="n">Query</span><span class="o">:</span><span class="w"> </span><span class="s">&quot;internal Auth lib&quot;</span><span class="w">    </span><span class="o">|</span>
+<span class="o">|</span><span class="w"> </span><span class="n">query</span><span class="o">:</span><span class="w"> </span><span class="s">&quot;internal Auth lib&quot;</span><span class="o">|</span><span class="w"> </span><span class="n">HTTP</span><span class="o">/</span><span class="w"> </span><span class="o">|</span><span class="w">    </span><span class="n">Filters</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="n">tag</span><span class="o">:</span><span class="w"> </span><span class="s">&quot;backend&quot;</span><span class="p">}</span><span class="w">     </span><span class="o">|</span>
+<span class="o">|</span><span class="w">                           </span><span class="o">|</span><span class="w"> </span><span class="n">CMD</span><span class="w">   </span><span class="o">|</span><span class="w">                                  </span><span class="o">|</span>
+<span class="o">|</span><span class="w">                           </span><span class="o">|</span><span class="w">       </span><span class="o">|</span><span class="w"> </span><span class="mf">5.</span><span class="w"> </span><span class="n">检索与召回</span><span class="w"> </span><span class="p">(</span><span class="n">Retrieve</span><span class="p">)</span><span class="w">         </span><span class="o">|</span>
+<span class="o">|</span><span class="w">                           </span><span class="o">|</span><span class="w">       </span><span class="o">|</span><span class="w">    </span><span class="n">Vector</span><span class="w"> </span><span class="n">Search</span><span class="w"> </span><span class="p">(</span><span class="n">Embedding</span><span class="p">)</span><span class="w">     </span><span class="o">|</span>
+<span class="o">|</span><span class="w">                           </span><span class="o">|</span><span class="w">       </span><span class="o">|</span><span class="w">    </span><span class="o">+</span><span class="w"> </span><span class="n">Keyword</span><span class="w"> </span><span class="n">Search</span><span class="w"> </span><span class="p">(</span><span class="n">BM25</span><span class="p">)</span><span class="w">       </span><span class="o">|</span>
+<span class="o">|</span><span class="w">                           </span><span class="o">|</span><span class="w">       </span><span class="o">|</span><span class="w">    </span><span class="o">--&gt;</span><span class="w"> </span><span class="n">得到</span><span class="w"> </span><span class="n">Top</span><span class="mi">-50</span><span class="w"> </span><span class="n">片段</span><span class="w">           </span><span class="o">|</span>
+<span class="o">|</span><span class="w">                           </span><span class="o">|</span><span class="w">       </span><span class="o">|</span><span class="w">                                  </span><span class="o">|</span>
+<span class="o">|</span><span class="w">                           </span><span class="o">|</span><span class="w">       </span><span class="o">|</span><span class="w"> </span><span class="mf">6.</span><span class="w"> </span><span class="n">重排</span><span class="w"> </span><span class="p">(</span><span class="n">Rerank</span><span class="p">)</span><span class="w">                 </span><span class="o">|</span>
+<span class="o">|</span><span class="w">                           </span><span class="o">|</span><span class="w">       </span><span class="o">|</span><span class="w">    </span><span class="n">根据相关性打分</span><span class="err">，</span><span class="n">去重</span><span class="w">            </span><span class="o">|</span>
+<span class="o">|</span><span class="w">                           </span><span class="o">|</span><span class="w">       </span><span class="o">|</span><span class="w">    </span><span class="o">--&gt;</span><span class="w"> </span><span class="n">留下</span><span class="w"> </span><span class="n">Top</span><span class="mi">-5</span><span class="w"> </span><span class="n">精华片段</span><span class="w">        </span><span class="o">|</span>
+<span class="o">|</span><span class="w">                           </span><span class="o">|</span><span class="w">       </span><span class="o">|</span><span class="w">                                  </span><span class="o">|</span>
+<span class="o">|</span><span class="w">                           </span><span class="o">|</span><span class="w">       </span><span class="o">|</span><span class="w"> </span><span class="mf">7.</span><span class="w"> </span><span class="n">组装</span><span class="w"> </span><span class="p">(</span><span class="n">Pack</span><span class="w"> </span><span class="n">Context</span><span class="p">)</span><span class="w">           </span><span class="o">|</span>
+<span class="o">|</span><span class="w"> </span><span class="mf">8.</span><span class="w"> </span><span class="n">接收工具返回</span><span class="w"> </span><span class="p">(</span><span class="n">Observation</span><span class="p">)</span><span class="o">&lt;----|</span><span class="w">    </span><span class="n">格式化为</span><span class="w"> </span><span class="n">XML</span><span class="o">/</span><span class="n">Markdown</span><span class="w">         </span><span class="o">|</span>
+<span class="o">|</span><span class="w"> </span><span class="s">&quot;Found 5 relevant chunks: |       |    Metadata: [File: auth.md]     |</span>
+<span class="o">|</span><span class="w">  </span><span class="mf">1.</span><span class="w"> </span><span class="n">Auth</span><span class="p">.</span><span class="n">login</span><span class="p">()...</span><span class="s">&quot;      |       |                                  |</span>
+
+<span class="o">+---------------------------+</span><span class="w">       </span><span class="o">+----------------------------------+</span>
+<span class="w">             </span><span class="o">|</span>
+<span class="w">             </span><span class="n">v</span>
+<span class="o">|</span><span class="w"> </span><span class="mf">9.</span><span class="w"> </span><span class="n">最终生成</span><span class="w"> </span><span class="p">(</span><span class="n">Synthesis</span><span class="p">)</span><span class="w">    </span><span class="o">|</span>
+<span class="o">|</span><span class="w"> </span><span class="s">&quot;根据文档，你应该使用      |</span>
+<span class="o">|</span><span class="w">  </span><span class="n">Auth</span><span class="p">.</span><span class="n">login</span><span class="p">(</span><span class="n">token</span><span class="p">)...</span><span class="s">&quot;    |</span>
+<span class="o">+---------------------------+</span>
+</code></pre></div>
+
+<p><strong>关键环节解析：</strong></p>
+<ol>
+<li><strong>Intent (意图)</strong>：是 CC 决定要检索，而不是用户直接检索。用户可能只是说“报错了”，CC 分析后认为“需要查文档”。</li>
+<li><strong>Interface (接口)</strong>：第 3 步是关键。你需要把 RAG 封装成一个 CC 能理解的 Tool（比如 <code>mcp-server</code> 或一个 CLI 命令）。</li>
+<li><strong>Pack (组装)</strong>：第 7 步极其重要。你不能只返回文本，必须返回<strong>元数据（Metadata）</strong>。CC 需要知道这段代码来自哪个文件、第几行，以便它能正确引用。</li>
+</ol>
+<h3 id="123-mvp">1.2.3 MVP 功能清单：我们要造什么？</h3>
+<p>要实现上述流程，你需要构建以下四个模块。这也是本教程将带你逐一实现的内容：</p>
+<ol>
+<li><strong>Ingestion Engine (摄取引擎)</strong><ul>
+<li><strong>职责</strong>：遍历你的文件夹。</li>
+<li><strong>核心难点</strong>：如何把 <code>.ts</code> 或 <code>.java</code> 文件切分成有意义的块？如何处理 <code>.pdf</code> 设计文档？如何忽略 <code>node_modules</code>？</li>
+</ul>
+</li>
+<li><strong>Vector Store (索引存储)</strong><ul>
+<li><strong>职责</strong>：存储文本的数学表示（Embeddings）。</li>
+<li><strong>技术选型</strong>：为了轻量化，我们会优先考虑本地向量库（如 LanceDB, Chroma, 或简单的 FAISS+SQLite），不强制依赖昂贵的云服务。</li>
+</ul>
+</li>
+<li><strong>Retrieval Logic (检索逻辑)</strong><ul>
+<li><strong>职责</strong>：把 Query 变成向量，去库里找最近邻。</li>
+<li><strong>进阶</strong>：实现“混合检索”（关键词+向量），因为有时候 CC 搜的是精确的函数名 <code>getUserByID</code>，向量检索对此可能不敏感。</li>
+</ul>
+</li>
+<li><strong>Interface Layer (接口层)</strong><ul>
+<li><strong>职责</strong>：适配 CC 的协议。</li>
+<li><strong>形态</strong>：可以是一个简单的 Python 脚本（CLI），也可以是一个标准的 MCP (Model Context Protocol) 服务。</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h2 id="13-rules-of-thumb">1.3 经验法则 (Rules of Thumb)</h2>
+<p>在进入具体实现前，请记住这些指导原则：</p>
+<ul>
+<li><strong>RoT #1: 宁缺毋滥 (Better Missing than Wrong)</strong><ul>
+<li>如果检索结果的相关性分数过低，宁可告诉 CC “没找到”，也不要给它 5 个不相关的片段。CC 非常容易被错误的上下文误导（Hallucination by Context）。</li>
+</ul>
+</li>
+<li><strong>RoT #2: 引用即信任 (Citations Build Trust)</strong><ul>
+<li>外挂 RAG 返回的数据结构里，<strong>必须</strong>包含 <code>file_path</code> 或 <code>url</code>。这不仅是为了让 CC 知道来源，更是为了让 CC 生成的答能附带“点击跳转”的链接，方便你人工核查。</li>
+</ul>
+</li>
+<li><strong>RoT #3: 代码并非纯文本 (Code is not Text)</strong><ul>
+<li>不要用处理莎士比亚小说的逻辑处理代码。代码有强逻辑结构（类、函数、依赖）。简单的按 500 字切分会打断函数体，导致检索失效。</li>
+</ul>
+</li>
+<li><strong>RoT #4: 速度至上 (Latency Matters)</strong><ul>
+<li>CC 是交互式的。如果你的 RAG 检索一次需要 10 秒，用户体验会崩塌。目标是端到端（从 Tool Call 到 Result）在 1-2 秒内完成。</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="14-exercises">1.4 练习题 (Exercises)</h2>
+<h3 id="_1">基础题 (熟悉概念)</h3>
+<p><strong>Q1. 在基于 CC 的开发流中，“外挂 RAG”与“将文件直接拖入对话框”相比，最核心的架构区别是什么？</strong></p>
+<ul>
+<li>Hint: 思考数据的“主动性”和“流动方向”。</li>
+</ul>
+<details>
+<summary><b>参考答案 (点击展开)</b></summary>
+<p><strong>答案</strong>：
+区别在于 <strong>Pull vs Push</strong> 和 <strong>静态 vs 动态</strong>。</p>
+<ul>
+<li><strong>拖入文件</strong>是 Push（推）模式，且是静态的。你需要在对话开前预判需要什么文件，并手动塞入。</li>
+<li><strong>外挂 RAG</strong>是 Pull（拉）模式，且是动态的。CC 在运行过程中，根据任务需求，主动去“拉取”它当时缺失的信息。这使得系统能处理远超窗口限制的数据量。</li>
+</ul>
+</details>
+<p><strong>Q2. 下列哪种数据最</strong>不适合<strong>存入外挂 RAG 系统？</strong></p>
+<ul>
+<li>A) 公司的 API 开发文档</li>
+<li>B) 用户的会话 Session Token 和密码</li>
+<li>C) 过去 5 年的 Git 提交记录摘要</li>
+<li>D) 项目的架构设计图（转为文本描述后）</li>
+<li>Hint: 思考安全性和检索的副作用。</li>
+</ul>
+<details>
+<summary><b>参考答案 (点击展开)</b></summary>
+<p><strong>答案：B</strong>
+<br>
+<strong>解析</strong>：<strong>绝对不要</strong>将高敏感的运行时凭证（Credentials/Secrets）存入 RAG。</p>
+<ol>
+<li><strong>安全风险</strong>：向量库通常没有复杂的权限加密。</li>
+<li><strong>误泄露</strong>：如果用户问“怎么登录”，RAG 可能会把真实的 Session Token 检索出来喂给 CC，CC 再打印到屏幕上，造成严重的安全事故。</li>
+</ol>
+</details>
+<p><strong>Q3. 为什么我们在数据流中强调“重排 (Rerank)”这一步？直接用向量检索出来的 Top-5 不行吗？</strong></p>
+<ul>
+<li>Hint: 向量检索（Embedding）是基于语义模糊匹配的，它一定准吗？</li>
+</ul>
+<details>
+<summary><b>参考答案 (点击展开)</b></summary>
+<p><strong>答案</strong>：
+向量检索虽然能捕捉语义（如“支付”和“付款”），但在精确度上往往有损失（它可能觉得“支付成功逻辑”和“支付失败逻辑”很像，混在一起）。
+<strong>重排 (Rerank)</strong> 是使用一个更精细（通常也更慢）的模型，对召回的粗糙结果进行二次打分。在 RAG 中，Rerank 是提高 Precision（准确率）的最有效手段，能有效剔除“看着像但其实无关”的噪声数据。</p>
+</details>
+<h3 id="_2">挑战题 (架构思考)</h3>
+<p><strong>Q4. (场景模拟) 你正在使用 CC 修改一个 Python 项目。CC 决定调用 RAG 工具查询 <code>process_order</code> 函数。</strong></p>
+<ul>
+<li><strong>情况 A</strong>：你的 RAG 返回了该函数在 <code>src/v1/order.py</code> (废弃代码) 中的定义。</li>
+<li><strong>情况 B</strong>：RAG 返回了该函数在 <code>src/v2/order.py</code> (最新代码) 中的定义。</li>
+<li><strong>问题</strong>：如果在索引阶段不做处理，向量检索很容易把两者都搜出来（因为它们语义极度相似）。请提出三种在架构层面避免 CC 用错旧代码的方案。</li>
+<li>Hint: 可以在 Ingest（摄取）、Retrieve（检索）或 Prompting 阶段处理。</li>
+</ul>
+<details>
+<summary><b>参考答案 (点击展开)</b></summary>
+<p><strong>方案 1（Ingest 阶段 - 推荐）：文件排除</strong>
+在建立索引的脚本中，配置黑名单（如 <code>deprecated/</code>, <code>v1/</code>, <code>archive/</code>），直接不索引废弃代码。这是最彻底的。</p>
+<p><strong>方案 2（Ingest/Retrieve 阶段）：元数据时间戳过滤</strong>
+给每个 Chunk 打上 <code>last_modified</code> 时间戳或 <code>is_deprecated</code> 标签。在检索时，增加一个过滤条件 <code>filter={is_deprecated: false}</code>，或者按时间倒序优先取最新的。</p>
+<p><strong>方案 3（Context Pack 阶段）：路径加权</strong>
+在组装上下文传给 CC 时，显式保文件路径。并修改系统提示词（System Prompt）："If multiple versions of code exist, check the file path. Prefer 'v2' over 'v1'." 但这种方法不可靠，增加了 CC 的推理负担。</p>
+</details>
+<p><strong>Q5. (系统边界) CC 本身可以执行 <code>grep</code> 或 <code>find</code> 命令。既然它可以自己去文件系统里搜，为什么我们还要费力气做一个向量化的外挂 RAG？</strong></p>
+<ul>
+<li>Hint: 比较 <code>grep "authentication"</code> 和 <code>query "how to handle login errors"</code> 的区别。</li>
+</ul>
+<details>
+<summary><b>参考答案 (点击展开)</b></summary>
+<ol>
+<li><strong>语义理解能力</strong>：<code>grep</code> 只能做精确的关键词匹配。如果你搜 "login"，但代码里写的是 "signIn" 或 "authenticate"，<code>grep</code> 会漏掉。向量 RAG 基于语义，能关联这些概念。</li>
+<li><strong>跨文件/跨模态关联</strong>：<code>grep</code> 是线性的。RAG 可以把“代码实现”和“Markdown 设计文档”中相关的片段同时找出来，即使它们没有共同的关键词。</li>
+<li><strong>效率</strong>：在一个 GB 级的代码库中， CC 反复尝试 <code>grep</code> 极其消耗 Token 和时间（Agent Loop 会很长）。RAG 是一次索引，毫秒级查询。</li>
+</ol>
+</details>
+<p><strong>Q6. (数据一致性) 你刚刚修改了本地的一个 <code>utils.py</code> 文件，加了一个新函数。此时你问 CC 怎么用这个新函数。RAG 系统会发生什么？如何解决？</strong></p>
+<ul>
+<li>Hint: RAG 的索引是实时的吗？</li>
+</ul>
+<details>
+<summary><b>参考答案 (点击展开)</b></summary>
+<p><strong>问题</strong>：RAG 索引通常是滞后的（Stale）。如果不更新索引，RAG 依然只知道旧的 <code>utils.py</code>，CC 会产生幻觉或说不知道。</p>
+<p><strong>解决方案</strong>：</p>
+<ol>
+<li><strong>触发式更新</strong>：利用文件系统监听器（如 <code>watchdog</code>），当检测到文件变更时，自动重新计算该文件的 Embedding 并更新向量库。</li>
+<li><strong>CC 混合上下文</strong>：CC 能够读取当前打开的文件。策略上，对于“刚修改”的文件，应当依赖 CC 的本地读取能力；对于“未打开/遥远”的文件，依赖 RAG。</li>
+<li><strong>手动刷新</strong>：提供一个 <code>refresh_index</code> 命令供用户或 CC 调用。</li>
+</ol>
+</details>
+<hr />
+<h2 id="15-gotchas">1.5 常见陷阱与错误 (Gotchas)</h2>
+<h3 id="1-hallucinated-citations">1. "幻觉型引用" (Hallucinated Citations)</h3>
+<ul>
+<li><strong>现象</strong>：CC 给出的代码看起来很完美，它声称引用了 <code>docs/api.md</code>，但你打开文件发现根本没有这段话。</li>
+<li><strong>原因</strong>：你可能把 RAG 的结果直接拼成了纯文本喂给 CC，而没有强制约束格式。CC 的生成模型特性让它倾向于“补全”看起来合理的引用。</li>
+<li><strong>对策</strong>：在 Context Pack 阶段，使用严格的 XML 标签包裹内容，如 <code>&lt;citation file="docs/api.md"&gt; content &lt;/citation&gt;</code>，并在 System Prompt 中严厉禁止编造 <code>&lt;citation&gt;</code> 标签之外的内容。</li>
+</ul>
+<h3 id="2-context-pollution">2. "上下文污染" (Context Pollution)</h3>
+<ul>
+<li><strong>现象</strong>：用户问了一个很简单的问题（如“JS 里怎么把字符串转大写”），结果 RAG 极其勤奋地搜出了 10 个项目里的字符串处理函数喂给 CC。CC 被带偏了，开始分析项目特定的 String Utils。</li>
+<li><strong>原因</strong>：索门槛（Score Threshold）设置太低。</li>
+<li><strong>对策</strong>：设置<strong>相似度阈值</strong>。如果检索结果的最高分都低于 0.7（假设），则直接不返回任何 RAG 结果，让 CC 依靠自身的通用知识回答。</li>
+</ul>
+<h3 id="3-the-large-file-black-hole">3. "大文件黑洞" (The Large File Black Hole)</h3>
+<ul>
+<li><strong>现象</strong>：检索命中了一个 5000 行的 <code>GodClass.java</code>。</li>
+<li><strong>错误做法</strong>：把这 5000 行全部喂给 CC。这会瞬间挤爆 Token 预算，且让 CC 找不到重点。</li>
+<li><strong>正确做法</strong>：<strong>Chunking（切片）</strong>。你只需要返回包含关键词的那 50 行代码，以及其所属的类名/函数签名即可。我们将在第 6 章详细讲解切片策略。</li>
+</ul>
+<hr />
+<p><strong>下一章预告</strong>：
+我们将深入 CC 的“大脑皮层”，分析它到底支持哪些<strong>扩展接口</strong>。是把它做成一个 CLI 工具？还是 MCP 服务？我们将在第 2 章确定你的 RAG 在 CC 生态中的具体落脚点。</p>
+            </article>
+            
+            <nav class="page-nav"><a href="index.html" class="nav-link prev">← 基于 CC 的外挂 RAG 中文教程（目录与导航）</a><a href="chapter2.html" class="nav-link next">第 2 章：CC 的工作方式与扩展面概览（你可以“挂”在哪里） →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

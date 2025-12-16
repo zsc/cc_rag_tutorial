@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>第 7 章：向量化与向量库——Embedding 选择、存储结构与成本控制</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">基于 CC 的外挂 RAG 中文教程（目录与导航）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 1 章：总览——什么是“基于 CC 的外挂 RAG”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 2 章：CC 的工作方式与扩展面概览（你可以“挂”在哪里）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 3 章：CC 数据完整拆解——上下文堆栈、通信载荷与记忆模型</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 4 章：外挂 RAG 的架构设计——模块划分、接口契约与时序</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 5 章：数据摄取——从代码/文档到可检索语料</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 6 章：切分（Chunking）与索引策略——RAG 好坏的分水岭</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 7 章：向量化与向量库——Embedding 选择、存储结构与成本控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 8 章：检索与重排——从“能搜到”到“搜得准”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 9 章：与 CC 的集成实践——把外挂 RAG 变成 CC“可用的能力”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 10 章：参考实现（端到端）——从 0 写一个最小可用外挂 RAG</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 11 章：质量评估与回归测试——让 RAG 可量化、可迭代</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="7-embedding">第 7 章：向量化与向量库——Embedding 选择、存储结构与成本控制</h1>
+<h2 id="1">1. 开篇：为机器构建“语义地图”</h2>
+<p>如果说切分（Chunking）是将书籍撕成书页，那么<strong>向量化（Embedding）</strong>就是将这些书页翻译成机器能瞬间理解的“坐标”。而<strong>向量库（Vector Database）</strong>则是存放这些坐标的高维地图。</p>
+<p>对于基于 Claude Code (CC) 的外挂 RAG，这一层是系统的<strong>大脑皮层</strong>。它的质量直接决定了：</p>
+<ol>
+<li><strong>相关性</strong>：CC 能否在数万行码中，精准定位到你提到的那个“处理登录逻辑的函数”，而不是仅仅找到包含“登录”二字的注释。</li>
+<li><strong>隐私与成本</strong>：是将机密代码发往云端 API，还是在本地静默完成索引？</li>
+<li><strong>响应速度</strong>：是每次按回车等 5 秒，还是毫秒级响应？</li>
+</ol>
+<p>本章将带你深入向量化的黑盒，不只讲“怎么存”，更讲“怎么存才能让 CC 用得顺手”。</p>
+<hr />
+<h2 id="2">2. 核心论述</h2>
+<h3 id="21-embedding">2.1 Embedding 模型选型：权衡的艺术</h3>
+<p>选择 Embedding 模型不仅仅是看排行榜（如 MTEB Leaderboard），你需要根据 CC 的使用场景在以下四个维度做权衡：</p>
+<h4 id="a-vs-general-vs-code-specific">A. 语义能力 vs. 代码理解 (General vs. Code-Specific)</h4>
+<ul>
+<li><strong>通用模型 (e.g., OpenAI text-embedding-3, BGE-M3)</strong>: 擅长理解自然语言文档、FAQ、设计文档。</li>
+<li><strong>代码专用模型 (e.g., jina-embeddings-v2-base-code, UniXcoder)</strong>: 经过代码语料微调，能更好理解函数签名、变量命名惯例和代码结构。</li>
+<li><strong>建议</strong>：如果你的语料库主要是代码，优先选择对代码优化过的模型；如果是混合语料，通用高维模型通常表现更稳健。</li>
+</ul>
+<h4 id="b-context-window">B. 上下文窗口 (Context Window)</h4>
+<ul>
+<li><strong>短窗口 (512 tokens)</strong>: 如 <code>all-MiniLM-L6-v2</code>。如果你在第 6 章切分的块很大（如 1000 tokens），尾部信息会被强行截断，导致“虎头蛇尾”的检索失效。</li>
+<li><strong>长窗口 (8192 tokens)</strong>: 如 <code>jina-embeddings-v2</code>。允许索引整个文件或大函数，适合“粗粒度”检索。</li>
+</ul>
+<h4 id="c-local-vs-saas">C. 部署形态：本地 (Local) vs. 云端 (SaaS)</h4>
+<p>对于 CC 外挂 RAG，<strong>本地模型通常是更优解</strong>。</p>
+<p>| 特性 | 本地模型 (Local/Sidecar) | 云端模型 (OpenAI/Cohere) |</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">特性</th>
+<th style="text-align: left;">本地模型 (Local/Sidecar)</th>
+<th style="text-align: left;">云端模型 (OpenAI/Cohere)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>隐私</strong></td>
+<td style="text-align: left;">代码不出网，绝对安全</td>
+<td style="text-align: left;">代码需上传第三方</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>成本</strong></td>
+<td style="text-align: left;">消耗本地 CPU/内存</td>
+<td style="text-align: left;">按 Token 计费 ($$)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>延迟</strong></td>
+<td style="text-align: left;">无网络开销，取决于硬件</td>
+<td style="text-align: left;">取决于网络 (100ms+)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>离线可用</strong></td>
+<td style="text-align: left;">是</td>
+<td style="text-align: left;">否</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>推荐模型</strong></td>
+<td style="text-align: left;"><code>bge-m3</code>, <code>nomic-embed-text</code>, <code>stella</code></td>
+<td style="text-align: left;"><code>text-embedding-3-small/large</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Rule of Thumb (经验法则)</strong>
+既然使用 CC 的开发者通常在本地环境工作，推荐使用 <strong>Ollama</strong> 或 <strong>SentenceTransformers</strong> 运行一个 <strong>768 维度的本地模型</strong>。这能兼顾 90% 的语义效果和 100% 的数据隐私。</p>
+</blockquote>
+<hr />
+<h3 id="22-cc-schema">2.2 存储结构：为 CC 定制的 Schema</h3>
+<p>许多教程只教你存 <code>id</code> 和 <code>vector</code>，但这对外挂 RAG 远远不够。
+CC 需要知道<strong>文件名、路径、代码语言、最后修改时间</strong>，甚至需要<strong>原始内容</strong>来做上下文填充。</p>
+<h4 id="document-schema">理想的 Document Schema 设计</h4>
+<div class="codehilite"><pre><span></span><code><span class="nb">+-----------------------------------------------------------------------+</span>
+<span class="c">|                          Vector Record Schema                         |</span>
+<span class="nb">+-----------------------------------------------------------------------+</span>
+<span class="c">| ID (Primary Key) | 确定性哈希 (例如: sha256(file_path </span><span class="nb">+</span><span class="c"> content))     |</span>
+
+<span class="c">| ID (Primary Key) | 确定性哈希 (例如: sha256(file_path </span><span class="nb">+</span><span class="c"> content))     |</span>
+<span class="c">|</span><span class="nb">------------------</span><span class="c">|</span><span class="nb">----------------------------------------------------</span><span class="c">|</span>
+<span class="c">| Vector (Dense)   | </span><span class="k">[</span><span class="c">0</span><span class="nt">.</span><span class="c">012</span><span class="nt">,</span><span class="c"> </span><span class="nb">-</span><span class="c">0</span><span class="nt">.</span><span class="c">15</span><span class="nt">,</span><span class="c"> </span><span class="nt">...</span><span class="c"> 0</span><span class="nt">.</span><span class="c">88</span><span class="k">]</span><span class="c"> (Float32 或 Int8)         |</span>
+<span class="c">|</span><span class="nb">------------------</span><span class="c">|</span><span class="nb">----------------------------------------------------</span><span class="c">|</span>
+<span class="c">| Sparse Vector    | {&quot;api&quot;: 0</span><span class="nt">.</span><span class="c">5</span><span class="nt">,</span><span class="c"> &quot;key&quot;: 0</span><span class="nt">.</span><span class="c">8</span><span class="nt">,</span><span class="c"> &quot;auth&quot;: 0</span><span class="nt">.</span><span class="c">2} (可选，用于混合检索)|</span>
+<span class="c">|</span><span class="nb">------------------</span><span class="c">|</span><span class="nb">----------------------------------------------------</span><span class="c">|</span>
+<span class="c">| Payload/Metadata | {                                                  |</span>
+<span class="c">|                  |   &quot;source&quot;: &quot;local_repo&quot;</span><span class="nt">,</span><span class="c">                          |</span>
+<span class="c">|                  |   &quot;repo_name&quot;: &quot;my</span><span class="nb">-</span><span class="c">backend</span><span class="nb">-</span><span class="c">service&quot;</span><span class="nt">,</span><span class="c">               |</span>
+<span class="c">|                  |   &quot;rel_path&quot;: &quot;src/controllers/auth</span><span class="nt">.</span><span class="c">ts&quot;</span><span class="nt">,</span><span class="c"> </span><span class="nv">&lt;</span><span class="nb">---</span><span class="c"> 关键  |</span>
+<span class="c">|                  |   &quot;abs_path&quot;: &quot;/Users/me/projects/</span><span class="nt">...</span><span class="c">&quot;</span><span class="nt">,</span><span class="c">            |</span>
+<span class="c">|                  |   &quot;chunk_index&quot;: 5</span><span class="nt">,</span><span class="c">                                |</span>
+<span class="c">|                  |   &quot;total_chunks&quot;: 12</span><span class="nt">,</span><span class="c">                              |</span>
+<span class="c">|                  |   &quot;start_line&quot;: 102</span><span class="nt">,</span><span class="c">                     </span><span class="nv">&lt;</span><span class="nb">---</span><span class="c"> 关键  |</span>
+<span class="c">|                  |   &quot;end_line&quot;: 150</span><span class="nt">,</span><span class="c">                       </span><span class="nv">&lt;</span><span class="nb">---</span><span class="c"> 关键  |</span>
+<span class="c">|                  |   &quot;language&quot;: &quot;typescript&quot;</span><span class="nt">,</span><span class="c">                        |</span>
+<span class="c">|                  |   &quot;last_modified&quot;: 1715000000</span><span class="nt">,</span><span class="c">                     |</span>
+<span class="c">|                  |   &quot;content&quot;: &quot;export class AuthController { </span><span class="nt">...</span><span class="c"> }&quot; |</span>
+<span class="c">|                  | }                                                  |</span>
+
+<span class="nb">+-----------------------------------------------------------------------+</span>
+</code></pre></div>
+
+<ul>
+<li><strong><code>rel_path</code> (相对路径)</strong>: CC 最需要的字段。当 RAG 检索到相关代码时，需要告诉 CC：“去读 <code>src/controllers/auth.ts</code>”。</li>
+<li><strong><code>content</code> (原始内容)</strong>: 也就是所谓的 chunk text。<strong>必须存入数据库</strong>。虽然这样会增加存储体积，但这避免了检索后还要去磁盘读文件的二次 IO 开销，且防止文件被修改后读取内容与索引不一致。</li>
+</ul>
+<hr />
+<h3 id="23-hybrid-search">2.3 为什么代码检索需要“混合检索” (Hybrid Search)</h3>
+<p>纯向量检索（Dense Retrieval）有一个致命弱点：<strong>对精确关键词不敏感</strong>。</p>
+<ul>
+<li><strong>场景</strong>：用户搜索特定错误码 <code>ERR_NV_009</code> 或变量名 <code>max_retry_count</code>。</li>
+<li><strong>向量模型困境</strong>：这些词在语义空间中可能被映射为“错误”或“配置”，导致检索出一堆无关的错误处理代码。</li>
+<li><strong>解决方案</strong>：<strong>BM25 (关键词/稀疏向量) + Embedding (语义/稠密向量)</strong>。</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="w">       </span><span class="n">User</span><span class="w"> </span><span class="n">Query</span><span class="o">:</span><span class="w"> </span><span class="s">&quot;How is max_retry_count used in redis config?&quot;</span>
+<span class="w">                  </span><span class="o">/</span><span class="w">                                </span>\
+<span class="w">                 </span><span class="o">/</span><span class="w">                                  </span>\
+<span class="p">[</span><span class="n">Sparse</span><span class="w"> </span><span class="n">Encoder</span><span class="w"> </span><span class="p">(</span><span class="n">BM25</span><span class="o">/</span><span class="n">Splade</span><span class="p">)]</span><span class="w">            </span><span class="p">[</span><span class="n">Dense</span><span class="w"> </span><span class="n">Encoder</span><span class="w"> </span><span class="p">(</span><span class="n">Model</span><span class="p">)]</span>
+<span class="w">               </span><span class="o">|</span><span class="w">                                    </span><span class="o">|</span>
+<span class="w">   </span><span class="p">{</span><span class="n">max</span><span class="o">:</span><span class="mf">0.4</span><span class="p">,</span><span class="w"> </span><span class="n">retry</span><span class="o">:</span><span class="mf">0.6</span><span class="p">,</span><span class="w"> </span><span class="p">...}</span><span class="w">              </span><span class="p">[</span><span class="mf">0.1</span><span class="p">,</span><span class="w"> </span><span class="mf">0.9</span><span class="p">,</span><span class="w"> </span><span class="mf">-0.3</span><span class="p">,</span><span class="w"> </span><span class="p">...]</span>
+<span class="w">               </span><span class="o">|</span><span class="w">                                    </span><span class="o">|</span>
+<span class="w">     </span><span class="p">[</span><span class="n">Keyword</span><span class="w"> </span><span class="n">Search</span><span class="p">]</span><span class="w">                        </span><span class="p">[</span><span class="n">Vector</span><span class="w"> </span><span class="n">Search</span><span class="p">]</span>
+<span class="w">               </span><span class="o">|</span><span class="w">                                    </span><span class="o">|</span>
+<span class="w">        </span><span class="p">(</span><span class="n">Hits</span><span class="w"> </span><span class="n">List</span><span class="w"> </span><span class="n">A</span><span class="p">)</span><span class="w">                        </span><span class="p">(</span><span class="n">Hits</span><span class="w"> </span><span class="n">List</span><span class="w"> </span><span class="n">B</span><span class="p">)</span>
+<span class="w">               </span><span class="err">\</span><span class="w">                                  </span><span class="o">/</span>
+<span class="w">                </span><span class="err">\</span><span class="w">                                </span><span class="o">/</span>
+<span class="w">                 </span><span class="err">\</span><span class="o">-------&gt;</span><span class="w"> </span><span class="p">[</span><span class="n">Reciprocal</span><span class="w"> </span><span class="n">Rank</span><span class="w"> </span><span class="n">Fusion</span><span class="p">]</span><span class="w"> </span><span class="p">(</span><span class="n">RRF</span><span class="w"> </span><span class="n">算法融合排名</span><span class="p">)</span>
+<span class="w">                                   </span><span class="o">|</span>
+<span class="w">                             </span><span class="n">Final</span><span class="w"> </span><span class="n">Top</span><span class="o">-</span><span class="n">K</span>
+</code></pre></div>
+
+<blockquote>
+<p><strong>Rule of Thumb</strong>
+如果你的向量库（如 Chroma, Qdrant, Weaviate）支持混合检索，<strong>务必开启</strong>。如果不支持，作为简单的替代方案，可以在元数据中对 <code>file_path</code> 和 <code>function_name</code> 做简单的关键词过滤。</p>
+</blockquote>
+<hr />
+<h3 id="24-incremental-indexing">2.4 索引构建与增量更新 (Incremental Indexing)</h3>
+<p>对整个仓库进行 <code>git pull</code> 后，不要傻乎乎地全量重建索引。这不仅慢，还会因为大量 CPU 占用导致电脑卡顿。</p>
+<h4 id="registry">状态管理文件 (Registry)</h4>
+<p>你需要在向量库之外维护一个轻量级记录（如 <code>sqlite</code> 或 <code>.json</code> 文件），记录文件的“指纹”。</p>
+<p><strong>增量更新逻辑流程图</strong>：</p>
+<div class="codehilite"><pre><span></span><code><span class="p">[</span><span class="err">磁盘扫描</span><span class="p">]</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="err">获得当前文件列表</span><span class="w"> </span><span class="p">(</span><span class="n">Path</span><span class="p">,</span><span class="w"> </span><span class="n">Mtime</span><span class="p">,</span><span class="w"> </span><span class="n">Size</span><span class="p">)</span>
+<span class="w">     </span><span class="o">|</span>
+<span class="w">     </span><span class="n">v</span>
+<span class="p">[</span><span class="err">指纹计算</span><span class="p">]</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="err">计算文件内容</span><span class="w"> </span><span class="nf">Hash</span><span class="w"> </span><span class="p">(</span><span class="n">Fast</span><span class="w"> </span><span class="nf">Hash</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="n">g</span><span class="p">.,</span><span class="w"> </span><span class="n">XXHash</span><span class="o">/</span><span class="n">MD5</span><span class="p">)</span>
+<span class="w">     </span><span class="o">|</span>
+<span class="w">     </span><span class="o">+-----&gt;</span><span class="w"> </span><span class="err">对比</span><span class="w"> </span><span class="p">[</span><span class="err">状态管理文件</span><span class="w"> </span><span class="p">(</span><span class="n">Registry</span><span class="p">)]</span>
+<span class="w">     </span><span class="o">|</span>
+<span class="w">     </span><span class="o">+---&gt;</span><span class="w"> </span><span class="kr">Case</span><span class="w"> </span><span class="mi">1</span><span class="o">:</span><span class="w"> </span><span class="nf">Hash</span><span class="w"> </span><span class="err">不存在</span><span class="w"> </span><span class="p">(</span><span class="err">新文件</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">[</span><span class="err">加入处理队列</span><span class="p">]</span>
+<span class="w">     </span><span class="o">|</span>
+<span class="w">     </span><span class="o">+---&gt;</span><span class="w"> </span><span class="kr">Case</span><span class="w"> </span><span class="mi">2</span><span class="o">:</span><span class="w"> </span><span class="nf">Hash</span><span class="w"> </span><span class="err">变了</span><span class="w"> </span><span class="p">(</span><span class="err">修改过的文件</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">[</span><span class="err">标记旧</span><span class="w"> </span><span class="n">ID</span><span class="w"> </span><span class="err">删除</span><span class="p">]</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">[</span><span class="err">加入处理队列</span><span class="p">]</span>
+<span class="w">     </span><span class="o">|</span>
+<span class="w">     </span><span class="o">+---&gt;</span><span class="w"> </span><span class="kr">Case</span><span class="w"> </span><span class="mi">3</span><span class="o">:</span><span class="w"> </span><span class="nf">Hash</span><span class="w"> </span><span class="err">一致</span><span class="w"> </span><span class="p">(</span><span class="err">未变动</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">[</span><span class="err">跳过</span><span class="p">]</span>
+<span class="w">     </span><span class="o">|</span>
+<span class="w">     </span><span class="n">v</span>
+<span class="p">[</span><span class="err">清理阶段</span><span class="p">]</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="err">检查</span><span class="w"> </span><span class="n">Registry</span><span class="w"> </span><span class="err">中存在但磁盘扫描没见到的文件</span><span class="w"> </span><span class="p">(</span><span class="err">已删除文件</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">[</span><span class="err">从向量库删除</span><span class="p">]</span>
+</code></pre></div>
+
+<p><strong>版本控制的挑战</strong>：
+如果用户切换了 git 分支（<code>main</code> -&gt; <code>feature-x</code>），大量文件 Hash 会改变。</p>
+<ul>
+<li><strong>策略 A (简单)</strong>：视为文件修改，触发大量重索引（耗时）。</li>
+<li><strong>策略 B (进阶)</strong>：为每个 Git 分支维护独立的 Collection 或 Namespace。切换分支时，RAG 切换查询目标库。</li>
+</ul>
+<hr />
+<h2 id="3">3. 本章小结</h2>
+<ul>
+<li><strong>本地优先</strong>：对于 CC 辅助开发场景，推荐使用本地轻量级模型，配合本地向量库（如 Chroma/LanceDB），实现零隐私泄露和零网络延迟。</li>
+<li><strong>Payload 至上</strong>：向量只是入口，元数据（路径、行号、代码块内容）才是喂给 CC 的核心养料。</li>
+<li><strong>混合检索是刚需</strong>代码检索必须兼顾“语义理解”和“精确符号匹配”，单纯的向量检索在查找变量名时会失效。</li>
+<li><strong>拒接全量重建</strong>：必须实现基于文件 Hash 的增量更新机制，否则你的 RAG 会成为开发机的资源黑洞。</li>
+</ul>
+<hr />
+<h2 id="4">4. 练习题</h2>
+<h3 id="_1">基础题</h3>
+<p><strong>Q1: 维度与存储体积</strong>
+你选择了 OpenAI <code>text-embedding-3-large</code> (3072 维) 且未进行降维。每个维度是 <code>float32</code> (4 bytes)。
+如果你有 100 万个 chunks。仅向量数据（不含元数据和索引开销）大约占用多少内存/磁盘？这对于本地运行的 RAG 合理吗？</p>
+<details>
+<summary>点击查看参考答案</summary>
+<p><strong>答案：</strong></p>
+<ol>
+<li><strong>单向量大小</strong>：3072 dims * 4 bytes/dim = 12,288 bytes ≈ 12 KB。</li>
+<li><strong>总量</strong>：1,000,000 * 12 KB = 12,000,000 KB ≈ <strong>11.4 GB</strong>。</li>
+<li><strong>结论</strong>：对于本地运行（通常依赖内存加载索引），11GB 的纯向量数据非常庞大，加上 Metadata 和 HNSW 索引结构，可能需要 20GB+ 内存。这对于普开发机<strong>极不合理</strong>。</li>
+<li><strong>建议</strong>：使用量化（Quantization, 如 int8）或更低维度的模型（384/768 维）。</li>
+</ol>
+</details>
+<p><strong>Q2: 脏数据入库</strong>
+你的 Ingest 脚本没有过滤文件类型。结果检索时，CC 经常收到一堆乱码，经检查是 <code>.png</code> 图片和 <code>.pyc</code> 字节码文件被强行当做文本读取并索引了。
+请设计一个简单的规则集来防止这种情况。</p>
+<details>
+<summary>点击查看参考答案</summary>
+<p><strong>答案：</strong>
+<strong>白名单策略 (Allowlist) &gt; 黑名单策略 (Blocklist)</strong>。</p>
+<ol>
+<li><strong>定义白名单</strong>：只处理 <code>.md</code>, <code>.txt</code>, <code>.py</code>, <code>.js</code>, <code>.ts</code>, <code>.go</code>, <code>.java</code>, <code>.json</code> 等明确的文本格式。</li>
+<li><strong>二进制检测</strong>：对于无后缀或未知后缀文件，读取前 512 字节，检查是否包含空字节 (<code>\x00</code>)。如果包含，通常视为二进制文件并跳过。</li>
+<li><strong>忽略目录</strong>：强制忽略 <code>.git/</code>, <code>node_modules/</code>, <code>__pycache__/</code>, <code>dist/</code>, <code>build/</code>。</li>
+</ol>
+</details>
+<p><strong>Q3: 路径的相对性</strong>
+你在 Metadata 中存储了绝对路径 <code>/Users/tom/project/src/main.py</code>。
+当你想把这个向量库分享给同事 Jerry（路径为 <code>/Users/jerry/work/project/...</code>）使用时，会发生什么？CC 能找到文件吗？</p>
+<details>
+<summary>点击查看参考答案</summary>
+<p><strong>答案：</strong></p>
+<ol>
+<li><strong>后果</strong>：Jerry 的 CC 读取到 <code>/Users/tom/...</code> 的路径，尝试读取文件时会报错“文件不存在”或无权限。</li>
+<li><strong>修复</strong>：始终存储<strong>相对于项目根目录的相对路径</strong> (<code>src/main.py</code>)。</li>
+<li><strong>运行时拼接</strong>：在 RAG 服务启动时，接收一个 <code>--project-root</code> 参数。检索结果返回给 CC 前，动态将 <code>rel_path</code> 拼接为当前机器的绝对路径（如果 CC 需要绝对路径），或者直接给 CC 相对路径（通常 CC 更喜欢相对路径）。</li>
+</ol>
+</details>
+<hr />
+<h3 id="_2">挑战题</h3>
+<p><strong>Q4: 语义漂移与“过期”索引</strong>
+代码库重构了。<code>AuthController</code> 类被从 <code>auth.ts</code> 移动到了 <code>users.ts</code>，且逻辑完全改变。
+由于某种原因，你的增量更新逻辑只添加 <code>users.ts</code> 的新 chunk，却因为 bug 没有删除 <code>auth.ts</code> 的旧 chunk。
+此时用户问“如何修改登录逻辑”，RAG 返回了新旧两份代码。这会对 CC 造成什么具体的困扰？</p>
+<details>
+<summary>点击查看参考答案</summary>
+<p><strong>答案：</strong></p>
+<ol>
+<li><strong>幻觉源头</strong>：CC 会看到两份相互矛盾的“事实”。它无法区分哪份是最新的，除非 Metadata 中有明确的时间戳且 CC 懂得去比较。</li>
+<li><strong>引用错误</strong>：如果 CC 采纳了旧 chunk 的信息，它可能会建议修改 <code>auth.ts</code>。但该文件可能已被删除或不再包含该类。用户执行 CC 给出的 <code>edit</code> 命令会失败。</li>
+<li><strong>修复思路</strong>：<ul>
+<li><strong>严格的清理逻辑</strong>：索引前必须校验“数据库中的文件列表”与“磁盘文件列表”的差集。</li>
+<li><strong>TTL (Time To Live)</strong>：(高级) 为 chunk 设置过期时间，强迫定期刷新。</li>
+</ul>
+</li>
+</ol>
+</details>
+<p><strong>Q5: 量化 (Quantization) 的代价</strong>
+为了节省内存，你启用了向量库的 <code>Scalar Quantization (Int8)</code>，将 float32 压缩为 int8。
+这大大提升了速度并降低了内存。
+但是在什么特定的检索场景下，这种压缩会导致召回率显著下降？</p>
+<details>
+<summary>点击查看参考答案</summary>
+<p><strong>答案：</strong></p>
+<ol>
+<li><strong>场景</strong>：当查询非常细微，或者候选项之间的差异极小时（<strong>Fine-grained differences</strong>）。</li>
+<li><strong>例子</strong>：两个版本的代码 <code>fix_bug_v1</code> 和 <code>fix_bug_v2</code> 只有几行代码差异。在 Float32 空间中，它们的向量距离可能很小但可区分（e.g., distance 0.001）。</li>
+<li><strong>后果</strong>：压缩到 Int8 会丢失精度，导致这两个向量在量化空间中可能被映射到同一个“桶”里，或者排序错乱。</li>
+<li><strong>补救</strong>：使用 <strong>Rescoring (重排序)</strong>。先用 Int8 检索出 Top-100，再读取这 100 个向量的 Float32 原始值（如果存了的话）进行精确排序。</li>
+</ol>
+</details>
+<p><strong>Q6: 多租户/多项目隔离</strong>
+你希望你的 RAG 服务同时支持多个本地项目。
+如果不为每个项目启动一个单独的向量库实例，你应该如何在同一个库中隔离它们？
+如果用户在 Project A 中提问，却检索到了 Project B 的代码，这是一个严重的安全/体验事故。</p>
+<details>
+<summary>点击查看参考答案</summary>
+<p><strong>答案：</strong></p>
+<ol>
+<li><strong>Namespace/Collection</strong>：大多数向量库支持 Collection 概念。为每个项目创建一个 Collection (<code>proj_a_vectors</code>, <code>proj_b_vectors</code>)。</li>
+<li><strong>Metadata Partitioning</strong>：如果必须在同一个 Collection，必须在 Metadata 中强制加入 <code>project_id</code> 字段。</li>
+<li><strong>强制过滤</strong>：在检索接口层（API Layer），<strong>强制</strong>注入过滤条件 <code>where={"project_id": current_project}</code>。绝不能依赖客户端（CC）自己去传过滤条件。</li>
+</ol>
+</details>
+<hr />
+<h2 id="5-gotchas">5. 常见陷阱与错误 (Gotchas)</h2>
+<h3 id="1-gitignore">1. 忽略 <code>.gitignore</code> 导致的“噪声风暴”</h3>
+<ul>
+<li><strong>现象</strong>：检索结果里充满了 <code>node_modules</code> 里的第三方库代码，或者是构建产物 <code>dist/main.js</code>（通常是一行超长的混淆代码）</li>
+<li><strong>原因</strong>：Ingest 脚本直接遍历目录，没有解析 <code>.gitignore</code>。</li>
+<li><strong>后果</strong>：索引体积膨胀 10 倍，且检索质量极差（CC 根本不想看 minified code）。</li>
+<li><strong>调试</strong>：检查索引后的文件列表，确认是否包含隐藏文件或构建目录。</li>
+</ul>
+<h3 id="2-top-k-score-threshold">2. 只有 <code>Top-K</code> 没有 <code>Score Threshold</code></h3>
+<ul>
+<li><strong>现象</strong>：用户问了一个完全无关的问题（如“今天天气如何”），RAG 依然强行返回了 5 段代码作为上下文。CC 被迫基于这些无关代码强行回答，或者感到困惑。</li>
+<li><strong>原因</strong>：向量检索总能找到“距离最近”的邻居，哪怕最近的邻居距离也很远。</li>
+<li><strong>对策</strong>：设置<strong>相似度阈值 (Similarity Threshold/Cut-off)</strong>。例如，如果 Cosine Similarity &lt; 0.7，则丢弃该结果。如果 Top-1 都不满足，则返回空，告诉 CC “没有找到相关资料”。</li>
+</ul>
+<h3 id="3-id">3. ID 设计的随机性</h3>
+<ul>
+<li><strong>现象</strong>：使用 <code>uuid()</code> 生成 ID。每次重建索引或增量更新时，即使内容没，ID 也变了。</li>
+<li><strong>后果</strong>：无法去重。数据库里可能存了多份完全相同的 Chunk，浪费空间且污染检索结果。</li>
+<li><strong>对策</strong>：使用<strong>确定性 ID</strong>。建议 <code>ID = hash(file_path + chunk_index)</code> 或 <code>ID = hash(chunk_content)</code>。这样相同的文本永远生成相同的 ID，天然实现幂等写入。</li>
+</ul>
+<h3 id="4-mteb">4. 盲目追求 MTEB 高分模型</h3>
+<ul>
+<li><strong>现象</strong>：选用了一个 10B 参数的巨大 Embedding 模型，MTEB 排名前三。</li>
+<li><strong>后果</strong>：本地笔记本运行 RAG 时，每次嵌入查询需要 2 秒，检索体验极差。且该模型可能并未针对代码优化，效果不如专门的小型代码模型。</li>
+<li><strong>对策</strong>：对于本地外挂 RAG，<strong>速度 &gt; 极致精度</strong>。优先选轻量级（&lt; 500MB）模型。</li>
+</ul>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter6.html" class="nav-link prev">← 第 6 章：切分（Chunking）与索引策略——RAG 好坏的分水岭</a><a href="chapter8.html" class="nav-link next">第 8 章：检索与重排——从“能搜到”到“搜得准” →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

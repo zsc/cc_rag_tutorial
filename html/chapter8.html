@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>第 8 章：检索与重排——从“能搜到”到“搜得准”</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">基于 CC 的外挂 RAG 中文教程（目录与导航）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 1 章：总览——什么是“基于 CC 的外挂 RAG”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 2 章：CC 的工作方式与扩展面概览（你可以“挂”在哪里）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 3 章：CC 数据完整拆解——上下文堆栈、通信载荷与记忆模型</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 4 章：外挂 RAG 的架构设计——模块划分、接口契约与时序</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 5 章：数据摄取——从代码/文档到可检索语料</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 6 章：切分（Chunking）与索引策略——RAG 好坏的分水岭</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 7 章：向量化与向量库——Embedding 选择、存储结构与成本控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 8 章：检索与重排——从“能搜到”到“搜得准”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 9 章：与 CC 的集成实践——把外挂 RAG 变成 CC“可用的能力”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 10 章：参考实现（端到端）——从 0 写一个最小可用外挂 RAG</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 11 章：质量评估与回归测试——让 RAG 可量化、可迭代</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="8">第 8 章：检索与重排——从“能搜到”到“搜得准”</h1>
+<h2 id="1">1. 开篇与目标</h2>
+<p>在上一章，我们解决了数据的“存储”问题。现在，你的外挂 RAG 就像一个拥有数万个代码片段和文档的图书馆。然而，存储只是手段，检索才是目的。</p>
+<p>当 Claude Code (CC) 试图解决一个 Bug 时，它发出的查询往往是模糊的（“为什么鉴权失败了？”）或者极其具体的（“查找 <code>UserFactory.java</code> 中处理 <code>NullPtr</code> 的逻辑”）。如果你只给它返回“相关的”但版本过期的代码，或者只返回了函数体却丢掉了类定义，CC 的表现就会大打折扣，甚至产生幻觉。</p>
+<p><strong>本章目标</strong>：
+我们将构建一个工业级的<strong>多阶段检索流水线（Multi-Stage Retrieval Pipeline）</strong>。我们将超越简单的“向量相似度”，深入探讨 <strong>Query 理解</strong>、<strong>混合检索（Hybrid Search）</strong>、<strong>重排（Reranking）</strong> 以及 <strong>上下文窗口优化</strong>。
+我们要把 RAG 从一个简单的“搜索引擎”变成一个懂代码结构、懂语义、能区分版本的“智能图书管理员”。</p>
+<hr />
+<h2 id="2-the-retrieval-funnel">2. 核心架构：检索漏斗 (The Retrieval Funnel)</h2>
+<p>一个高精度的 RAG 系统，本质上是一个不断过滤噪音的“漏斗”。我们不能把所有可能相关的文档都交给昂贵的重排模型，更不能都塞进 CC 有限的上下文窗口。</p>
+<h3 id="21">2.1 漏斗模型详解</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">[ 用户/CC 的原始 Query ]</span>
+<span class="w">       </span><span class="na">|</span>
+<span class="w">       </span><span class="na">v</span>
+<span class="k">[ 阶段 0: Query 预处理与改写 (Query Understanding) ]</span>
+<span class="w">       </span><span class="na">|  --&gt; 提取元数据过滤器 (Filter</span><span class="o">:</span><span class="w"> </span><span class="s">language=&#39;python&#39;, repo=&#39;backend&#39;)</span>
+<span class="w">       </span><span class="na">|  --&gt; 扩展同义词 / 补全上下文</span>
+<span class="w">       </span><span class="na">v</span>
+<span class="k">[ 全量索引库 (100k+ Chunks) ]</span>
+<span class="w">       </span><span class="na">|</span>
+<span class="w">       </span><span class="na">|  &lt;-- 阶段 1</span><span class="o">:</span><span class="w"> </span><span class="s">混合召回 (Hybrid Retrieval)</span>
+<span class="w">       </span><span class="na">|      并行执行</span><span class="o">:</span>
+<span class="w">       </span><span class="na">|      A. 稠密向量检索 (Dense) -&gt; 语义相关 (Top 100)</span>
+<span class="w">       </span><span class="na">|      B. 稀疏关键词检索 (BM25) -&gt; 精确匹配 (Top 100)</span>
+<span class="w">       </span><span class="na">v</span>
+<span class="k">[ 粗排合并候选集 (Top 100-200) ]</span>
+<span class="w">       </span><span class="na">|  --&gt; 应用 Reciprocal Rank Fusion (RRF) 或加权融合</span>
+<span class="w">       </span><span class="na">v</span>
+<span class="k">[ 阶段 2: 精细重排 (Cross-Encoder Reranking) ]</span>
+<span class="w">       </span><span class="na">|  --&gt; 深度模型逐对打分 (Query, Doc)</span>
+<span class="w">       </span><span class="na">|  --&gt; 过滤低分噪音 (Score Thresholding)</span>
+<span class="w">       </span><span class="na">v</span>
+<span class="k">[ 精选集 (Top 10) ]</span>
+<span class="w">       </span><span class="na">|</span>
+<span class="w">       </span><span class="na">|  &lt;-- 阶段 3</span><span class="o">:</span><span class="w"> </span><span class="s">上下文窗口适配 (Context Packaging)</span>
+<span class="w">       </span><span class="na">|      移除重叠内容，按 Token 预算截断</span>
+<span class="w">       </span><span class="na">v</span>
+<span class="k">[ 最终 Payload (喂给 CC) ]</span>
+</code></pre></div>
+
+<hr />
+<h2 id="3-0query-query-understanding">3. 阶段 0：Query 理解与预处理 (Query Understanding)</h2>
+<p>直接拿 CC 的输入去搜，通常效果不好。CC 的输入可能是“查看那个文件”，而你需要知道“那个”是指哪个。</p>
+<h3 id="31">3.1 意图识别与改写</h3>
+<ul>
+<li><strong>指代消解</strong>：如果 CC 处于多轮对话中，Query 可能是“它在哪里定义的？”。你需要结合对话历史（Conversation History），将其重写为“<code>auth_middleware</code> 函数在哪里定义的？”。</li>
+<li><strong>假设性文档嵌入 (HyDE)</strong>：对于非代码类的知识问答（如“如何配置环境变量？”），先让一个小模型生成一段“虚构的理想文档”，然后用这个虚构文档的向量去搜真实文档。这在语义对齐上往往比直接搜问题更有效。</li>
+<li><strong>代码实体提取</strong>：识别 Query 中的 <code>camelCase</code> 或 <code>snake_case</code> 词汇。如果 Query 包含明确的代码符号，强制提升关键词检索的权重。</li>
+</ul>
+<h3 id="32-pre-filtering">3.2 元数据过滤 (Pre-filtering)</h3>
+<p>这是提升检索准确率最“廉价”且有效的方法。</p>
+<ul>
+<li><strong>文件类型锁定</strong>：如果 CC 问“如何编写测试用例”，自动添加 <code>filter: path.endswith('_test.py')</code>。</li>
+<li><strong>时间/版本切片</strong>：如果你的库包含旧版本代码，务必通过 Metadata 过滤掉 <code>status: deprecated</code> 或只检索 <code>commit_date</code> 在最近一的数据。</li>
+</ul>
+<blockquote>
+<p><strong>Rule of Thumb (经验法则)</strong>：
+<strong>Filter First, Search Later (先过滤，后搜索)</strong>。虽然某些向量库支持后过滤（Post-filtering），但在代码库这种数据量级下，先通过元数据把搜索范围缩小到特定目录或语言，能显著提升向量检索的精度和速度。</p>
+</blockquote>
+<hr />
+<h2 id="4-1-hybrid-retrieval">4. 阶段 1：混合检索 (Hybrid Retrieval)</h2>
+<p>在代码 RAG 场景中，单靠向量检索（Dense Retrieval）是<strong>绝对不够</strong>的。</p>
+<h3 id="41-sparse-retrieval-bm25">4.1 为什么必须结合关键词（Sparse Retrieval / BM25）？</h3>
+<ul>
+<li><strong>精确标识符</strong>：代码中充斥着 <code>0x80040154</code>、<code>AbstractUserFactoryImpl</code>、<code>v1.2.3-beta</code> 这种没有任何自然语言语义的符号。向量模型很难将它们映射到正确的空间。</li>
+<li><strong>缩写与术语</strong>：向量模型可能认为 "K8s" 和 "Container" 很像，但当你搜 "K8s Config" 时，你不需要一般的容器文档，你需要包含 "K8s" 这个词的确切文件。</li>
+</ul>
+<h3 id="42-rrf-vs">4.2 融合策略：RRF vs. 线性加权</h3>
+<p>当你分别拿到了“向检索 Top 100”和“BM25 Top 100”，怎么合并？</p>
+<ol>
+<li><strong>线性加权 (Linear Weighted Sum)</strong>：<ul>
+<li>公式：<code>Score = alpha * Vector_Score + (1 - alpha) * BM25_Score</code></li>
+<li><strong>痛点</strong>：向量分数通常在 0.7~0.9 之间，BM25 分数可能在 10~50 之间。必须做极其复杂的归一化（Normalization）才能让它们可加。</li>
+</ul>
+</li>
+<li><strong>倒数排名融合 (Reciprocal Rank Fusion, RRF)</strong>：<ul>
+<li><strong>原理</strong>：不看具体分数，只看<strong>排名</strong>。如果一个文档在向量结果排第 1，在关键字结果排第 2，它的得分就很高。</li>
+<li><strong>公式</strong>：<code>RRF_Score(d) = 1 / (k + Rank_Vector(d)) + 1 / (k + Rank_BM25(d))</code></li>
+<li><strong>优势</strong>：无需归一化，鲁棒性极强，是目前工业界的主流选择。</li>
+</ul>
+</li>
+</ol>
+<blockquote>
+<p><strong>Rule of Thumb (经验法则)</strong>：
+对于代码搜索，<strong>BM25 的重要性往往大于向量</strong>。
+如果使用线性加权，建议给予稀疏检索更高的权重（例如 0.6 vs 0.4）。如果不想调参，<strong>直接使用 RRF</strong>，设置常数 k=60，效通常优于手动调参的线性加权。</p>
+</blockquote>
+<hr />
+<h2 id="5-2-reranking">5. 阶段 2：重排 (Reranking)——精度的分水岭</h2>
+<p>召回阶段看重的是“漏斗口径大”，重排阶段看重的是“火眼金睛”。</p>
+<h3 id="51-cross-encoder">5.1 Cross-Encoder 的魔力</h3>
+<ul>
+<li><strong>Bi-Encoder (召回用)</strong>：Query 和 Document 互不相见，分别算出向量，最后算距离。速度快，但丧失了细微的交互特征。</li>
+<li><strong>Cross-Encoder (重排用)</strong>：把 Query 和 Document 拼成一句话：<code>[CLS] Query [SEP] Document [SEP]</code>，扔进 BERT 模型层层交互。它能“读懂”文档是否真的回答了问题。</li>
+</ul>
+<h3 id="52">5.2 重排模型选择与优化</h3>
+<ul>
+<li><strong>模型选择</strong>：不要使用生成式 LLM（如 GPT-4）做重排，太慢且贵。推荐使用专门训练的重排小模型，如 <code>bge-reranker-v2-m3</code> 或 <code>cohere-rerank</code> API。</li>
+<li><strong>输入截断</strong>：Cross-Encoder 通常有输入长度限制（如 512 tokens）。<ul>
+<li><strong>技巧</strong>：如果你检索的是长文档，<strong>不要只传开头</strong>。尽量传包含“匹配关键词周边的窗口内容（Passage Snippet）。</li>
+</ul>
+</li>
+</ul>
+<h3 id="53-thresholding">5.3 关键：分数阈值 (Thresholding)</h3>
+<p>重排模型会输出一个 0~1 的相关性分数。</p>
+<ul>
+<li><strong>问题</strong>：如果用户问了一个知识库里完全没有的问题，召回阶段仍会强行返回 Top 100 个“最不坏”的垃圾片段。</li>
+<li><strong>对策</strong>：设置<strong>硬阈值</strong>（例如 0.5）。如果 Top 1 的分数都低于 0.5，直接返回空结果。这能有效防止 CC 产生幻觉（因为 CC 倾向于信任你给的工具返回）。</li>
+</ul>
+<hr />
+<h2 id="6">6. 高级策略：父文档检索与窗口扩展</h2>
+<p>在第 6 章切分时，我们把代码切碎了。在检索时，我们需要把它们“拼回去”一点，以便 CC 理解上下文。</p>
+<h3 id="61-parent-document-retrieval">6.1 父文档检索 (Parent Document Retrieval)</h3>
+<ul>
+<li><strong>原理</strong>：索引时切成小块（Small Chunk），存储时保留大块（Large Chunk / Parent Document）。</li>
+<li><strong>流程</strong>：<ol>
+<li>用小块（200 tokens）进行高精度检索。</li>
+<li>命中后，不返回小块，而是返回它所属的“父档块”（比如整个函数或 1000 tokens 的窗口）。</li>
+</ol>
+</li>
+<li><strong>价值</strong>：既保留了检索的精准度，又保证了喂给 CC 的上下文是完整的。</li>
+</ul>
+<h3 id="62-context-window-expansion">6.2 窗口扩展 (Context Window Expansion)</h3>
+<ul>
+<li>如果检索到了第 50-60 行代码，<strong>自动前后扩展 10 行</strong>。</li>
+<li>对于代码 RAG，这一步至关重要，因为孤立的一行代码往往毫无意义。</li>
+</ul>
+<hr />
+<h2 id="7">7. 本章小结</h2>
+<ul>
+<li><strong>漏斗思维</strong>：从 100,000 条数据过滤到 10 条，每一层使用计算成本递增的算法。</li>
+<li><strong>混合检索是标配</strong>：代码库检索必须包含关键词匹配（BM25），否则无法处理变量名和错误码。RRF 是融合两者的最佳算法。</li>
+<li><strong>重排决定体验</strong>：Cross-Encoder 是提升 RAG 精度的“银弹”，务必配合分数截断使用。</li>
+<li><strong>宁缺毋滥</strong>：如果重排分数过低，告诉 CC “没找到”，比给它错误的参考资料更好。</li>
+</ul>
+<hr />
+<h2 id="8_1">8. 练习题</h2>
+<h3 id="_1">基础题 (熟悉材料)</h3>
+<ol>
+<li>
+<p><strong>为什么在代码检索中，纯向量检索（Dense Retrieval）往往表现不佳？请举两个具体场景。</strong>
+    <details markdown="1">
+    <summary>点击查看提示与参考答案</summary></p>
+<ul>
+<li><strong>提示</strong>：思考代码中的“非自然语言”成分。</li>
+<li><strong>参考答案</strong>：<ol>
+<li><strong>精确标识符匹配</strong>：用户搜索 <code>0x80040154</code> 或特定函数名 <code>do_not_call_this()</code>。向量模型关注语义相似度，可能会返回其他“看起来像错误码”或“具有否定意义”的函数，而不是字面精确匹配。</li>
+<li><strong>版本差异</strong>：<code>v1</code> 和 <code>v2</code> 在语义上极度相似，向量距离极近，但功能可能完全不同。纯向量检索很难区分这种细微的版本号差异。
+</details></li>
+</ol>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>解释 RRF（Reciprocal Rank Fusion）公式中的常数 <code>k</code> 的作用，以及它如何帮助融合向量和关键词检索的结果。</strong>
+    <details markdown="1">
+    <summary>点击查看提示与参考答案</summary></p>
+<ul>
+<li><strong>提示</strong>：考虑排名靠前的文档权重衰减速度。</li>
+<li><strong>参考答</strong>：<ul>
+<li>公式：<code>score = 1 / (k + rank)</code>。</li>
+<li><code>k</code>（通常取 60）用于平滑排名的影响。它防止排名极高（如第 1 名）的文档在单一检索源中占据过大的统治地位。</li>
+<li>RRF 通过使用排名而非绝对分数，规避了向量分数（0-1）和 BM25 分数（0-infinite）分布不同、难以直接相加的问题，提供了一种鲁棒的“投票”机制。
+</details></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>什么是“父文档检索”（Parent Document Retrieval），它试图解决什么矛盾？</strong>
+    <details markdown="1">
+    <summary>点击查看提示与参考答案</summary></p>
+<ul>
+<li><strong>提示</strong>：检索粒度 vs 理解粒度。</li>
+<li><strong>参考答案</strong>：<ul>
+<li>它解决的是<strong>切分粒度</strong>的矛盾：小的 Chunk 语义更集中，更容易被检索到（召回率高）；但小的 Chunk 缺乏上下文，LLM 难以理解（可读性差）。</li>
+<li>策略是：用小块去匹配 Query，命中后返回该小块所属的大块（父文档）给 LLM。
+</details></li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<h3 id="_2">挑战题 (架构与思考)</h3>
+<ol start="4">
+<li>
+<p><strong>场景设计：你正在为 CC 开发一个“私有库依赖查询”工具。用户经常会问：“最新的 auth-lib 里怎么配置超时？”。但在你的索引中，存在 auth-lib 的 v1.0, v1.2, v2.0 三个版本的文档。请设计一个检索策略，确保 CC 拿到的是 v2.0 的配置，而不是旧版的。</strong>
+    <details markdown="1">
+    <summary>点击查看提示与参考答案</summary></p>
+<ul>
+<li><strong>提示</strong>：Metadata 是关键，不能仅靠重排。</li>
+<li><strong>参考答案</strong>：<ol>
+<li><strong>索引阶段</strong>：在 chunk 的 metadata 中必须包含 <code>library_name</code>, <code>version</code>, <code>release_date</code>。</li>
+<li><strong>Query 理解阶段</strong>：解析用户 Query 中的“最新”意图。这可以通过让 CC 先调用一个 <code>get_latest_version(lib_name)</code> 工具，或者在 RAG 内部维护一个版本映射表。</li>
+<li><strong>检索过滤</strong>：<ul>
+<li><em>策略 A（显式）</em>：将 Query 改写为包含过滤条件 <code>filter: { library: "auth-lib", version: "2.0" }</code>。</li>
+<li><em>策略 B（隐式/衰减）</em>：如果必须召回所有版本，在<strong>重排阶段</strong>加入自定义打分逻辑（Function Score），根据 <code>version</code> 或 <code>release_date</code> 对旧文档进行分数降权（Decay Function）。
+</details></li>
+</ul>
+</li>
+</ol>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>关于重排的性能：假设你的全量库有 100 万个 chunk。如果不做倒排索引，直接暴力扫描所有向量需要 200ms。如果你引入了一个高性能的 Cross-Encoder 重排模型（单次打分耗时 10ms）。请计算：如果对全量数据进行重排，大概需要多久？这说明了什么架构原则？</strong>
+    <details markdown="1">
+    <summary>点击查看提示与参考答案</summary></p>
+<ul>
+<li><strong>提示</strong>：简单的乘法，感受数量级的差异。</li>
+<li><strong>参考答案</strong>：<ul>
+<li>计算：1,000,000 chunks * 10ms = 10,000,000ms = 10,000秒 ≈ 2.7小时。</li>
+<li>结论：这是不可接受的。说明了<strong>漏斗原则</strong>的必要性：重排（Stage 2）只能应用于极小规模的候选集（如 Top 50），绝不能应用于全量数据。必须先用廉价的算法（向量/索引）快速筛掉 99.99% 的数据。
+</details></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>开放性思考：CC 有时会生成多个 Query 来尝试从不同角度搜索（Multi-Query Strategy）。这会给你的检索系统带来什么压力？你应该如何在“多样性”和“响应延迟”之间做平衡？</strong>
+    <details markdown="1">
+    <summary>点击查看提示与参考答案</summary></p>
+<ul>
+<li><strong>提示</strong>：并发、缓存、结果去重。</li>
+<li><strong>参考答案</strong>：<ul>
+<li><strong>压力</strong>：Multi-Query 意味着检索请求量翻倍（N 倍），且重排计算量也翻倍。</li>
+<li><strong>平衡策略</strong>：<ol>
+<li><strong>并发执行</strong>：并行处理这 N 个 Query 的召回阶段。</li>
+<li><strong>结果去重</strong>：不同 Query 可能会召回相同的文档，必须在送入重排模型前进行 ID 去重（Deduplication），避免重复计算。</li>
+<li><strong>共享重排</strong>：将去重后的候选集统一进行一次排，而不是对每个 Query 的结果分别重排。</li>
+<li><strong>最大限制</strong>：限制 CC 生成 Query 的数量（如最多 3 个），防止 DOS 攻击式的调用。
+</details></li>
+</ol>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h2 id="9-gotchas">9. 常见陷阱与错误 (Gotchas)</h2>
+<h3 id="1_1">陷阱 1：迷信“向量万能论”</h3>
+<p><strong>现象</strong>：开发者仅部署了向量数据库，未配置 BM25。
+<strong>结果</strong>：当 CC 想要查找特定报错 <code>Error: 1024</code> 时，系统返回了包含 <code>1024</code> 端口号的配置代码，而不是错误定义，导致 CC 无法解决具体 Bug。
+<strong>修复</strong>：务必实现混合检索。如果向量库（如 Chroma/Milvus）原生支持混合检索，请开启；如果不支持，需使用 Elasticsearch/OpenSearch 或手动集成 BM25 库（如 <code>rank_bm25</code>）。</p>
+<h3 id="2-truncation-silently-kills-context">陷阱 2：重排阶段的输入截断 (Truncation silently kills context)</h3>
+<p><strong>现象</strong>：文档很长（2000 tokens），Cross-Encoder 模型限制 512 tokens。系统自动截断了后半部分。
+<strong>结果</strong>：关键词正好在文档后半部分。重排模型看了前半部分，觉得“不相关”，给了低分，导致包含答案的文档被过滤掉。
+<strong>修复</strong>：</p>
+<ul>
+<li>确保索引时的 Chunk Size 小于重排模型的窗口限制。</li>
+<li>或者在重排前，基于关键词在文档中的位置，动态截取包含关键词的片段喂给重排模型。</li>
+</ul>
+<h3 id="3">陷阱 3：忽略“空结果”的价值</h3>
+<p><strong>现象</strong>：为了保证“总有东西给 CC”，RAG 总是强制返回 Top 3，哪怕相似度极低。
+<strong>结果</strong>：CC 被迫使用不相关的上下文进行回答，产生严重的幻觉（胡编乱造引用）。
+<strong>修复</strong>：在返回给 CC 之前，必须检查重排分数。如果最高分 <code>&lt; 0.3</code>（具体阈值需测试），<strong>必须</strong>返回空列表或明确的文字说明：“未找到相关资料”。这会触发 CC 尝试换个关键词搜索或请求人工帮助，而不是一本正经地胡说八道。</p>
+<h3 id="4-query">陷阱 4：测试集的 Query 过于简单</h3>
+<p><strong>现象</strong>：开发时只用“这是什么？”类的问题测试，上线后 CC 总问“对比 A 和 B 的区别”或“由于 X 导致的 Y 怎么修”。
+<strong>结果</strong>：简单的单跳检索无法满足复杂推理需求。
+<strong>修复</strong>：在评估检索效果时，构建包含<strong>多跳逻辑</strong>（Multi-hop）和<strong>代码细节</strong>的真实 Query 集合。参考 Chapter 11 的评估方法。</p>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter7.html" class="nav-link prev">← 第 7 章：向量化与向量库——Embedding 选择、存储结构与成本控制</a><a href="chapter9.html" class="nav-link next">第 9 章：与 CC 的集成实践——把外挂 RAG 变成 CC“可用的能力” →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>基于 CC 的外挂 RAG 中文教程（目录与导航）</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item active" >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">基于 CC 的外挂 RAG 中文教程（目录与导航）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 1 章：总览——什么是“基于 CC 的外挂 RAG”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 2 章：CC 的工作方式与扩展面概览（你可以“挂”在哪里）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 3 章：CC 数据完整拆解——上下文堆栈、通信载荷与记忆模型</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 4 章：外挂 RAG 的架构设计——模块划分、接口契约与时序</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 5 章：数据摄取——从代码/文档到可检索语料</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 6 章：切分（Chunking）与索引策略——RAG 好坏的分水岭</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 7 章：向量化与向量库——Embedding 选择、存储结构与成本控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 8 章：检索与重排——从“能搜到”到“搜得准”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 9 章：与 CC 的集成实践——把外挂 RAG 变成 CC“可用的能力”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 10 章：参考实现（端到端）——从 0 写一个最小可用外挂 RAG</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 11 章：质量评估与回归测试——让 RAG 可量化、可迭代</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="cc-rag">基于 CC 的外挂 RAG 中文教程（目录与导航）</h1>
+<blockquote>
+<p><strong>本教程默认约定：CC = Claude Code（Claude 的命令行/代码智能体）</strong>。<br />
+说明：在中文语境里 <strong>CC</strong> 也常被用来指 <strong>Common Crawl</strong>（公开网页抓取语料）。如果你说的“CC 数据”指的是 Common Crawl，请直接走本目录中的 <strong>「可选路线：Common Crawl 作为外挂语料源」</strong> 章节（会把 Common Crawl 的数据结构与下载/解析细节讲全）。</p>
+</blockquote>
+<hr />
+<h2 id="_1">你将得到什么（最终产出）</h2>
+<p>读完并按章节完成实操后，你将拥有：</p>
+<ol>
+<li>一个可运行的 <strong>“外挂 RAG 服务”</strong>（本地优先），能把检索到的片段按可控格式喂给 CC 使用</li>
+<li>一套从 <strong>原始语料 → 清洗/切分 → 向量化/索引 → 检索/重排 → 组装上下文</strong> 的完整流水线</li>
+<li>一份 <strong>“CC 数据（上下文/工具调用/扩展点）完整拆解”</strong>：包括你在集成时会遇到的字段、边界与坑</li>
+<li>一套可复用的 <strong>Prompt/用格式/证据约束模板</strong>，降低幻觉与“胡编引用”</li>
+<li>一套 <strong>评估与调优</strong>方法：可量化对比不同切分、召回、重排与上下文拼装策略</li>
+</ol>
+<hr />
+<h2 id="_2">适合谁看</h2>
+<ul>
+<li>正在使用或计划使用 <strong>Claude Code（CC）</strong> 做日常开发，希望让它“能看懂更多资料/更多仓库/更多内部文档”</li>
+<li>想把 RAG 做成 <strong>外挂</strong>：不绑死在某一家平台内置知识库，便于本地化、私有化与可控</li>
+<li>想搞清楚 <strong>“CC 到底把什么数据传给扩展/工具？我能在哪里插入检索？”</strong> 的实现派</li>
+</ul>
+<hr />
+<h2 id="_3">阅读路线建议</h2>
+<ul>
+<li><strong>最快落地路线（先跑起来）</strong>：Chapter 1 → 2 → 4 → 9 → 10 → 11  </li>
+<li><strong>数据细节党（把 CC 数据吃透）</strong>：Chapter 1 → 2 → 3 → 4 → 8 → 9 → 10  </li>
+<li><strong>更强检索效果（追指标）</strong>：Chapter 5 → 6 → 7 → 8 → 11 → 12  </li>
+<li><strong>要用 Common Crawl（CC 数据=Common Crawl）</strong>：Chapter 13 → 14（可选）→ 6 → 7 → 8</li>
+</ul>
+<hr />
+<h2 id="table-of-contents">全目录（Table of Contents）</h2>
+<h3 id="1-cc-rag">第 1 章：总览——什么是“基于 CC 的外挂 RAG”，以及我们要做的系统长什么样</h3>
+<p>文件：<a href="chapter1.html"><code>chapter1.md</code></a></p>
+<ul>
+<li>外挂 RAG 的边界：什么交给 CC，什么交给外部检索服务</li>
+<li>端到端数据流（Query → Retrieve → Rerank → Context Pack → CC）</li>
+<li>你将实现的“最小可用版本（MVP）”功能清单</li>
+<li>成本、隐私与可控性：为什么要外挂，而不是把文档全贴进话</li>
+</ul>
+<hr />
+<h3 id="2-cc">第 2 章：CC 的工作方式与扩展面概览（你可以“挂”在哪里）</h3>
+<p>文件：<a href="chapter2.html"><code>chapter2.md</code></a></p>
+<ul>
+<li>CC 的典型工作流：读仓库/执行工具/生成修改/迭代</li>
+<li>常见扩展/集成位置（以“可插拔”为核心的思路）</li>
+<li>
+<p>“外挂 RAG”最常用的两种集成形态：</p>
+</li>
+<li>
+<p>形态 A：把 RAG 暴露成 <strong>工具/服务</strong>，由 CC 调用</p>
+</li>
+<li>形态 B：把 RAG 做成 <strong>命令/工作流</strong>，由人触发或钩子触发</li>
+<li>不同形态的优缺点与适用场景</li>
+</ul>
+<hr />
+<h3 id="3-cc">第 3 章：CC 数据完整拆解（重点章节）</h3>
+<p>文件：<a href="chapter3.html"><code>chapter3.md</code></a></p>
+<blockquote>
+<p>本章专门回应你的要求：<strong>“要包含 CC 数据的完整细节”</strong>。
+目标是让你在做集成时，清楚“哪些数据在哪里出现、长什么样、该如何保存/裁剪/脱敏/缓存”。</p>
+</blockquote>
+<ul>
+<li>CC 的“上下文”构成拆解：对话上下文、项目上下文、工具输出、记忆文件、指令层</li>
+<li>
+<p>与外挂 RAG 相关的关键数据面：</p>
+</li>
+<li>
+<p>用户 Query 的来源与改写</p>
+</li>
+<li>CC 提供/可获得的文件路径、目录结构、选中文件（若有）</li>
+<li>工具调用的输入/输出载荷（payload）如何影响检索</li>
+<li>会话级/项目级的持久化信息（例如“项目记忆”类文件）</li>
+<li>
+<p>数据治理：</p>
+</li>
+<li>
+<p>哪些字段属于敏感信息，如何做脱敏/过滤</p>
+</li>
+<li>缓存键怎么设计，如何避免“拿错会话的数据”</li>
+<li>日志应该记录什么，才能复现问题且不泄密</li>
+<li>
+<p>本章结尾提供：</p>
+</li>
+<li>
+<p><strong>字段清单检查表</strong></p>
+</li>
+<li><strong>示例载荷模板（可直接复制）</strong></li>
+<li><strong>常见坑位与规避策略</strong></li>
+</ul>
+<hr />
+<h3 id="4-rag">第 4 章：外挂 RAG 的架构设计——模块划分、接口契约与时序</h3>
+<p>文件：<a href="chapter4.html"><code>chapter4.md</code></a></p>
+<ul>
+<li>组件拆分：Ingest / Index / Retrieve / Rerank / Pack / Serve</li>
+<li>“接口契约”怎么定：输入、输出、错误码、可观测字段</li>
+<li>文档片段（Chunk）与元数据（Metadata）的标准化格式</li>
+<li>引用（Citations）策略：如何让 CC 输出可追溯证据</li>
+</ul>
+<hr />
+<h3 id="5">第 5 章：数据摄取——从代码/文档到可检索语料（不止“读文件”）</h3>
+<p>文件：<a href="chapter5.html"><code>chapter5.md</code></a></p>
+<ul>
+<li>
+<p>数据源分类：</p>
+</li>
+<li>
+<p>仓库源码、README/设计文档、Wiki、Issue、API 文档、日志/FAQ</p>
+</li>
+<li>
+<p>清洗与解析：</p>
+</li>
+<li>
+<p>Markdown/HTML/PDF/纯文本/代码</p>
+</li>
+<li>语言检测与编码修复</li>
+<li>去噪：目录排除、构建产物排除、重复文件处理</li>
+<li>元数据策略：路径、模块、提交信息（可选）、时间戳、标签</li>
+</ul>
+<hr />
+<h3 id="6-chunkingrag">第 6 章：切分（Chunking）与索引策略——RAG 好坏的分水岭</h3>
+<p>文件：<a href="chapter6.html"><code>chapter6.md</code></a></p>
+<ul>
+<li>切分目标：可召回、可理解、可引用</li>
+<li>
+<p>常见策略：</p>
+</li>
+<li>
+<p>固定长度 vs 结构化切分（标题/段落/代码块）</p>
+</li>
+<li>代码切分（按函数/类/文件结构）</li>
+<li>重叠窗口（overlap）的取舍</li>
+<li>元数据与 chunk 的绑定方式（强烈影响检索与引用）</li>
+<li>质量控制：过短/过长/重复 chunk 的治理</li>
+</ul>
+<hr />
+<h3 id="7-embedding">第 7 章：向量化与向量库——Embedding 选择、存储结构与成本控制</h3>
+<p>文件：<a href="chapter7.html"><code>chapter7.md</code></a></p>
+<ul>
+<li>Embedding 的选择维度：语言、代码、成本、延迟、可部署性</li>
+<li>向量库的选择维度：本地/云端、过滤能力、混合检索、可维护性</li>
+<li>
+<p>索引组织：</p>
+</li>
+<li>
+<p>单库多集合 vs 多库分域</p>
+</li>
+<li>版本化索引（便于回滚与对比实验）</li>
+<li>批处理与增量更新：如何只更新变更部分</li>
+</ul>
+<hr />
+<h3 id="8">第 8 章：检索与重排——从“能搜到”到“搜得准”</h3>
+<p>文件：<a href="chapter8.html"><code>chapter8.md</code></a></p>
+<ul>
+<li>
+<p>召回策略：</p>
+</li>
+<li>
+<p>Dense / Keyword / Hybrid</p>
+</li>
+<li>Query 改写、扩展、意图识别</li>
+<li>
+<p>重排（Rerank）：</p>
+</li>
+<li>
+<p>何时需要 rerank</p>
+</li>
+<li>rerank 的输入拼装与截断策略</li>
+<li>缓存与防抖：降低重复检索成本</li>
+<li>失败兜底：无结果/低置信度时怎么提示 CC</li>
+</ul>
+<hr />
+<h3 id="9-cc-rag-cc">第 9 章：与 CC 的集成实践——把外挂 RAG 变成 CC“可用的能力”</h3>
+<p>文件：<a href="chapter9.html"><code>chapter9.md</code></a></p>
+<ul>
+<li>集成方式对照表：工具化 / 命令化 / 工作流化 / 钩子化</li>
+<li>
+<p>“检索工具”的数设计：</p>
+</li>
+<li>
+<p>query、top_k、filters、domain、repo_path、language…</p>
+</li>
+<li>
+<p>“证据返回”的标准结构：</p>
+</li>
+<li>
+<p>chunk 内容、来源、路径、行号/段落、置信度、摘要</p>
+</li>
+<li>
+<p>限制与原则：</p>
+</li>
+<li>
+<p>不把整库一次性塞进上下文</p>
+</li>
+<li>强制引用、强制基于证据回答的提示策略</li>
+</ul>
+<hr />
+<h3 id="10-0-rag">第 10 章：参考实现（端到端）——从 0 写一个最小可用外挂 RAG</h3>
+<p>文件：<a href="chapter10.html"><code>chapter10.md</code></a></p>
+<ul>
+<li>项目脚手架（目录结构建议）</li>
+<li>Ingest 脚本（生成 chunk + metadata）</li>
+<li>Index 构建（批量 embedding + upsert）</li>
+<li>Retrieve API（检索 + 可选重排）</li>
+<li>Context Pack（把结果打包成 CC 易用的上下文块）</li>
+</ul>
+<hr />
+<h3 id="11-rag">第 11 章：质量评估与回归测试——让 RAG 可量化、可迭代</h3>
+<p>文件：<a href="chapter11.html"><code>chapter11.md</code></a></p>
+<ul>
+<li>构建评估集：问题、期望证据、期望答案要点</li>
+<li>指标：Recall@K、MRR、nDCG（按你的目标裁剪）</li>
+<li>“引用正确性”评估：引用是否真包含答案依据</li>
+<li>回归：切分/embedding/检索策略变化后如何自动对比</li>
+</ul>
+<hr />
+<h3 id="12-rag">第 12 章：安全、权限与合规——外挂 RAG 最容易踩雷的地方</h3>
+<p>文件：<a href="chapter12.html"><code>chapter12.md</code></a></p>
+<ul>
+<li>敏感信息与最小暴露原则</li>
+<li>访问控制：按目录/标签/项目隔离</li>
+<li>审计与日志：既能排错，又不泄露</li>
+<li>
+<p>防提示注入（Prompt Injection）与内容污染：</p>
+</li>
+<li>
+<p>文档中恶意指令的隔离策略</p>
+</li>
+<li>“仅基于检索证据回答”的系统约束模板</li>
+</ul>
+<hr />
+<h2 id="cc-common-crawl">可选路线：当你说的“CC 数据”指 Common Crawl（公开网页语料）</h2>
+<h3 id="13-common-crawl">第 13 章：Common Crawl 数据全解——格式、索引与下载策略（细节拉满）</h3>
+<p>文件：<a href="chapter13.html"><code>chapter13.md</code></a></p>
+<ul>
+<li>Common Crawl 的数据形态：WARC/WAT/WET（分别是什么、用来干什么）</li>
+<li>Crawl 批次（crawl id）的选择：新鲜度 vs 稳定性</li>
+<li>通过索引定位 URL/域名数据：CDX/索引查询思路</li>
+<li>下载与成本：断点续传、并行、去重、冷热分层</li>
+<li>提取与清洗：HTML → 可用文本、语言过滤、反爬噪声处理</li>
+<li>版权/合规注意事项（在“用作外挂检索”场景下的风险点）</li>
+</ul>
+<hr />
+<h3 id="14-common-crawl">第 14 章：用 Common Crawl 做外挂语料——从海量网页到可检索知识库</h3>
+<p>文件：<a href="chapter14.html"><code>chapter14.md</code></a></p>
+<ul>
+<li>域名白名单/黑名单与主题过滤</li>
+<li>高质量页面筛选（启发式与规则）</li>
+<li>去重与近重复（SimHash/MinHash 思路）</li>
+<li>构建可追溯引用：URL、抓取时间、段落定位</li>
+</ul>
+<hr />
+<h2 id="_4">附录</h2>
+<h3 id="15-cc-prompt">第 15 章：速查表与模板合集（CC 数据字段清单 / 返回结构 / Prompt 模板）</h3>
+<p>文件：<a href="chapter15.html"><code>chapter15.md</code></a></p>
+<ul>
+<li>CC 数据字段速查表（你做集成一定用得上）</li>
+<li>检索结果返回 JSON 模板（含引用字段）</li>
+<li>“仅基于证据回答”提示模板（多版本）</li>
+<li>常见错误与排查清单（从日志定位到修复）</li>
+</ul>
+<hr />
+<h2 id="_5">约定（写在最后，避免踩坑）</h2>
+<ul>
+<li>本教程强调“外挂”：<strong>检索、索引、缓存、权限</strong>都应由你掌控，而不是把所有东西塞进模型上下文</li>
+<li>所有示例默认“可追溯引用”：<strong>没有证据就承认不知道</strong>，不鼓励编造</li>
+<li>你可以把实现做成本地优先，也可以扩展到团队服务化；目录章节会同时覆盖两种思路</li>
+</ul>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter1.html" class="nav-link next">第 1 章：总览——什么是“基于 CC 的外挂 RAG” →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

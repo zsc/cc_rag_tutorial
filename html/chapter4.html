@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>第 4 章：外挂 RAG 的架构设计——模块划分、接口契约与时序</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">基于 CC 的外挂 RAG 中文教程（目录与导航）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 1 章：总览——什么是“基于 CC 的外挂 RAG”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 2 章：CC 的工作方式与扩展面概览（你可以“挂”在哪里）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 3 章：CC 数据完整拆解——上下文堆栈、通信载荷与记忆模型</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 4 章：外挂 RAG 的架构设计——模块划分、接口契约与时序</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 5 章：数据摄取——从代码/文档到可检索语料</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 6 章：切分（Chunking）与索引策略——RAG 好坏的分水岭</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 7 章：向量化与向量库——Embedding 选择、存储结构与成本控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 8 章：检索与重排——从“能搜到”到“搜得准”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 9 章：与 CC 的集成实践——把外挂 RAG 变成 CC“可用的能力”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 10 章：参考实现（端到端）——从 0 写一个最小可用外挂 RAG</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 11 章：质量评估与回归测试——让 RAG 可量化、可迭代</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="4-rag">第 4 章：外挂 RAG 的架构设计——模块划分、接口契约与时序</h1>
+<h2 id="1">1. 开篇</h2>
+<p>在上一章，我们像法医一样解剖了 CC（Claude Code）的数据载荷。现在，我们要利用这些数据，为 CC 打造一个“第二大脑”。</p>
+<p>很多开发者在尝试外挂 RAG 时，容易陷入“脚本陷阱”：写一个几百行的 Python 脚本，混杂着文件读取、OpenAI API 调用和简单的余弦相似度计算。这种“大泥球”架构在 Demo 阶段能跑通，但一旦接入 CC 进行高频交互，就会遇到三个致命问题：</p>
+<ol>
+<li><strong>延迟不可控</strong>：每次查询都重新加载 Embedding 模型，导致 CC 像卡死了一样。</li>
+<li><strong>上下文爆炸</strong>：缺乏精细的 Token 预算控制，直接撑爆 CC 的上下文窗口或导致巨额账单。</li>
+<li><strong>调试黑盒</strong>：CC 说“找不到文件”，你却不知道是检索挂了，还是 Rerank 把正确结果过滤掉了。</li>
+</ol>
+<p><strong>本章学习目标：</strong></p>
+<ol>
+<li>掌握生产级 RAG 的 <strong>Ingest-Index-Retrieve-Rerank-Serve</strong> 五层架构。</li>
+<li>学会设计 <strong>“驻留型” vs “临时型”</strong> 架构以平衡性能与资源。</li>
+<li>定义严格的 <strong>接口契约（Schema）</strong>，让 RAG 像标准零件一样嵌入 CC。</li>
+<li>设计 <strong>Token 预算算法</strong>，在“给得够多”和“给得太多”之间找到平衡。</li>
+</ol>
+<hr />
+<h2 id="2-vs">2. 宏观架构：驻留服务 vs 临时命令</h2>
+<p>在深入模块之前，必须先决定你的 RAG 以什么形态存在。这直接决定了架构的复杂度。</p>
+<h3 id="a-cli-mode">形态 A：临时命令模式 (CLI Mode)</h3>
+<p>每次 CC 调用工具时，启动一个新进程（如 <code>python search.py</code>）。</p>
+<ul>
+<li><strong>优点</strong>：无状态，开发简单，不占后台内存，无“僵尸进程”风险。</li>
+<li><strong>缺点</strong>：<strong>冷启动慢</strong>。每次都要加载 Embedding 模型（几百 MB）和引，延迟可能高达 3-5 秒，体验极差。</li>
+<li><strong>适用场景</strong>：只用关键词检索（BM25），或调用云端 API（无需本地加载模型）。</li>
+</ul>
+<h3 id="b-serverdaemon-mode">形态 B：驻留服务模式 (Server/Daemon Mode) —— <strong>推荐</strong></h3>
+<p>启动一个本地 HTTP/RPC 服务（如 <code>localhost:8000</code>），CC 的工具只是一个轻量级 <code>curl</code> 包装。</p>
+<ul>
+<li><strong>优点</strong>：<strong>毫秒级响应</strong>。模型常驻内存，索引预热。支持后台静默更新索引（Watch Mode）。</li>
+<li><strong>缺点</strong>：占用系统内存，需要管理服务生命周期。</li>
+<li><strong>适用场景</strong>：本地向量检索，代码库较大，对交互流畅度有要求。</li>
+</ul>
+<blockquote>
+<p><strong>Rule of Thumb (经验法则)</strong>：
+如果你要做本地 Embedding（如使用 HuggingFace 模型），<strong>必须</strong>采用形态 B（驻留服务）。否则 CC 每次思考都要等你几秒钟，你会疯的。</p>
+</blockquote>
+<hr />
+<h2 id="3">3. 核心模块详解（五层漏斗模型）</h2>
+<p>一个健壮的 RAG 系统就像一个漏斗，数据层层筛选，最终滴出精华。</p>
+<div class="codehilite"><pre><span></span><code><span class="k">[</span><span class="c"> Disk / Network </span><span class="k">]</span>
+<span class="c">       |</span>
+<span class="c">       v</span>
+<span class="nb">+-------------+</span>
+<span class="c">|  1</span><span class="nt">.</span><span class="c"> Ingest  |  </span><span class="nv">&lt;</span><span class="nb">--</span><span class="c"> &quot;脏&quot;数据入口 (ETL)</span>
+<span class="nb">+-------------+</span>
+<span class="c">       | (Clean Text </span><span class="nb">+</span><span class="c"> Metadata)</span>
+<span class="c">       v</span>
+<span class="nb">+-------------+</span>
+<span class="c">|  2</span><span class="nt">.</span><span class="c"> Index   |  </span><span class="nv">&lt;</span><span class="nb">--</span><span class="c"> 向量化与存储 (The Map)</span>
+<span class="nb">+-------------+</span>
+<span class="c">       | (Vector DB)</span>
+<span class="c">       v</span>
+<span class="nb">+-------------+</span><span class="c">      Query</span>
+<span class="c">|  3</span><span class="nt">.</span><span class="c"> Retrieve|  </span><span class="nv">&lt;</span><span class="nb">--</span><span class="c"> 粗筛 (Recall Top</span><span class="nb">-</span><span class="c">100)</span>
+<span class="nb">+-------------+</span>
+<span class="c">       | (Candidates)</span>
+<span class="c">       v</span>
+<span class="nb">+-------------+</span>
+<span class="c">|  4</span><span class="nt">.</span><span class="c"> Rerank  |  </span><span class="nv">&lt;</span><span class="nb">--</span><span class="c"> 精排 (Precision Top</span><span class="nb">-</span><span class="c">10)</span>
+<span class="nb">+-------------+</span>
+<span class="c">       | (Ranked Chunks)</span>
+<span class="c">       v</span>
+<span class="nb">+-------------+</span>
+<span class="c">|  5</span><span class="nt">.</span><span class="c"> Serve   |  </span><span class="nv">&lt;</span><span class="nb">--</span><span class="c"> 包装与预算 (Format &amp; Cut)</span>
+<span class="nb">+-------------+</span>
+<span class="c">       |</span>
+<span class="c">       v</span>
+<span class="k">[</span><span class="c"> Claude Code </span><span class="k">]</span>
+</code></pre></div>
+
+<h3 id="31-ingest">3.1 Ingest 层（摄取与清洗）</h3>
+<p>不仅仅是读文件。这一层决定了“垃圾进，垃圾出”。</p>
+<ul>
+<li><strong>文件发现</strong>：递归扫描，但必须尊重 <code>.gitignore</code>。</li>
+<li><strong>去噪</strong>：剔除 <code>package-lock.json</code>、构建产物、二进制文件。</li>
+<li><strong>变化检测</strong>：使用文件哈希（MD5/SHA）对比，只处理变动的文件（增量更新）。</li>
+</ul>
+<h3 id="32-index">3.2 Index 层（索引构建）</h3>
+<ul>
+<li><strong>Chunking (切分)</strong>：<ul>
+<li><strong>代码</strong>：按类/函数切分（AST 解析最佳，缩进解析次之）。</li>
+<li><strong>文档</strong>：按 Markdown 标题层级切分。</li>
+</ul>
+</li>
+<li><strong>Embedding</strong>：调用模型将文本转为 Vector。</li>
+<li><strong>Metadata Binding</strong>：这是关键！每个 Vector 必须绑定：<ul>
+<li><code>file_path</code>: <code>src/main.rs</code></li>
+<li><code>line_range</code>: <code>10-50</code></li>
+<li><code>last_modified</code>: <code>1719283200</code></li>
+</ul>
+</li>
+</ul>
+<h3 id="33-retrieve">3.3 Retrieve 层（混合检索）</h3>
+<p>单一的向量检索（Dense Retrieval）在代码场景往往表现不佳（例如搜索具体的变量名 <code>MAX_RETRY_COUNT</code>）。</p>
+<ul>
+<li><strong>混合策略</strong>：<ul>
+<li><strong>语义检索 (Dense)</strong>：捕获“如何连接数据库”这种意图。</li>
+<li><strong>关键词检索 (Sparse/BM25)</strong>：捕获“UserFactory”这种精确标识符。</li>
+</ul>
+</li>
+<li><strong>加权融合</strong>：<code>Score = 0.7 * Dense + 0.3 * BM25</code>。</li>
+</ul>
+<h3 id="34-rerank">3.4 Rerank 层（重排裁判）</h3>
+<p>Retrieve 层为了速度（召回 100 个），牺牲了精度。Rerank 层使用更强的模型（Cross-Encoder）对这 100 个进行精细打。</p>
+<ul>
+<li><strong>为什么需要？</strong>：向量相似度高不代表真的是答案。Rerank 模型能读懂“问题”和“片段”的逻辑蕴含关系。</li>
+<li><strong>输入</strong>：(Query, Candidate_1), (Query, Candidate_2)...</li>
+<li><strong>输出</strong>：重新排序后的列表。</li>
+</ul>
+<h3 id="35-serve">3.5 Serve 层（服务与组装）</h3>
+<p>这是直接面对 CC 的门户。</p>
+<ul>
+<li><strong>Token 预算控制</strong>：假设 CC 当前上下文还剩 8k，你的 RAG 工具被限制只能返回 2k。</li>
+<li><strong>Prompt 注入防御</strong>：确保检索到的内容不会包含恶意的 <code>&lt;/tool_output&gt;</code> 闭合标签，防止注入攻击。</li>
+<li><strong>格式化</strong>：将结构化数据转为 CC 易读的 XML 或 Markdown。</li>
+</ul>
+<hr />
+<h2 id="4-interface-contract">4. 接口契约设计 (Interface Contract)</h2>
+<p>这是你和 CC 签订的协议。任何一方违反，系统就会崩溃。</p>
+<h3 id="41-request-schema">4.1 输入契约 (Request Schema)</h3>
+<p>这是你在 CC 的工具定义（Tool Definition）中需要配置的 JSON Schema。</p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;search_codebase&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Search the codebase for snippets relevant to a query. Use this when you need to understand how functions are defined or used.&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;input_schema&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;object&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;properties&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;query&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;string&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;The natural language query or specific code symbol to search for.&quot;</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">&quot;project_root&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;string&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Absolute path to the root of the project being worked on.&quot;</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">&quot;file_pattern&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;string&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Optional glob pattern to restrict search (e.g., &#39;src/**/*.py&#39;).&quot;</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">&quot;max_results&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;integer&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;default&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Maximum number of code chunks to return.&quot;</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;query&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;project_root&quot;</span><span class="p">]</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="42-response-structure">4.2 输出契约 (Response Structure)</h3>
+<p>RAG 服务返回给 CC 的内容。建议包含<strong>结构化元数据</strong>和<strong>人类可读文本</strong>两部分。</p>
+<p><strong>JSON 载荷示例：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;success&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;meta&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;total_found&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">42</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;returned&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;search_time_ms&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">150</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;results&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;file&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;src/auth/login.py&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;lines&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">15</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">],</span>
+<span class="w">      </span><span class="nt">&quot;score&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.92</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;content&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;def login(user, password):\n    # implementation...&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="c1">// ... more items</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">&quot;formatted_output&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&lt;results&gt;\n&lt;item file=&#39;src/auth/login.py&#39;&gt;\n...&quot;</span><span class="w"> </span><span class="c1">// 预组装好的Prompt片段</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<blockquote>
+<p><strong>Rule of Thumb (经验法则)</strong>：
+虽然 CC 能读 JSON，但提供一段预格式化好的 <code>formatted_output</code> 往往效果更好。因为你可以控制换行、缩进和 XML 标签，确保 LLM 能够以一种“视觉上”清晰的方式阅读代码块。</p>
+</blockquote>
+<hr />
+<h2 id="5-token">5. 关键算法：Token 预算与上下文填充</h2>
+<p>在 Serve 层，如何把结果塞进有限的窗口？这里介绍 <strong>"贪婪填充算法" (Greedy Packing)</strong>。</p>
+<p><strong>算法逻辑：</strong></p>
+<ol>
+<li><strong>设定预算</strong>：例如 <code>MAX_TOKENS = 4000</code>。</li>
+<li><strong>预留开销</strong>：减去 XML 包装标签和提示词的固定开销（约 100 tokens）。</li>
+<li><strong>排序</strong>：确保候选列表已经按 Rerank 分数降序排列。</li>
+<li><strong>循环填充</strong>：<ul>
+<li>取出分数最高的 chunk。</li>
+<li>计算其 Token 数。</li>
+<li><code>if (current_tokens + chunk_tokens) &lt;= MAX_TOKENS</code>:<ul>
+<li>加入结果集。</li>
+<li><code>current_tokens += chunk_tokens</code></li>
+</ul>
+</li>
+<li><code>else</code>:<ul>
+<li>跳过（或者尝试截断，但代码通常不建议截断）。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>停止</strong>：列表遍历完或预算耗尽。</li>
+</ol>
+<hr />
+<h2 id="6-cc">6. 时序图：由于 CC 的同步特性</h2>
+<p>理解这个时序图对于性能优化至关重要。</p>
+<div class="codehilite"><pre><span></span><code><span class="n">User</span><span class="w">      </span><span class="n">CC</span><span class="w"> </span><span class="p">(</span><span class="n">Agent</span><span class="p">)</span><span class="w">      </span><span class="n">RAG</span><span class="w"> </span><span class="n">Tool</span><span class="w"> </span><span class="p">(</span><span class="n">Client</span><span class="p">)</span><span class="w">     </span><span class="n">RAG</span><span class="w"> </span><span class="n">Server</span><span class="w"> </span><span class="p">(</span><span class="n">Daemon</span><span class="p">)</span>
+<span class="w"> </span><span class="o">|</span><span class="w">            </span><span class="o">|</span><span class="w">                   </span><span class="o">|</span><span class="w">                     </span><span class="o">|</span>
+<span class="w"> </span><span class="o">|--</span><span class="p">(</span><span class="n">Query</span><span class="p">)</span><span class="o">--&gt;|</span><span class="w">                   </span><span class="o">|</span><span class="w">                     </span><span class="o">|</span>
+<span class="w"> </span><span class="o">|</span><span class="w">            </span><span class="o">|--</span><span class="p">(</span><span class="n">Think</span><span class="p">)</span><span class="o">---------&gt;|</span><span class="w">                     </span><span class="o">|</span>
+
+<span class="w"> </span><span class="o">|</span><span class="w">            </span><span class="o">|--</span><span class="p">(</span><span class="n">Think</span><span class="p">)</span><span class="o">---------&gt;|</span><span class="w">                     </span><span class="o">|</span>
+<span class="w"> </span><span class="o">|</span><span class="w">            </span><span class="o">|</span><span class="w">                   </span><span class="o">|</span><span class="w">                     </span><span class="o">|</span>
+<span class="w"> </span><span class="o">|</span><span class="w">            </span><span class="o">|--</span><span class="p">(</span><span class="n">Tool</span><span class="w"> </span><span class="n">Call</span><span class="p">)</span><span class="o">-----&gt;|</span><span class="w">                     </span><span class="o">|</span>
+<span class="w"> </span><span class="o">|</span><span class="w">            </span><span class="o">|</span><span class="w">  </span><span class="s">&quot;search(q, n)&quot;</span><span class="w">   </span><span class="o">|--</span><span class="p">(</span><span class="n">HTTP</span><span class="w"> </span><span class="n">POST</span><span class="p">)</span><span class="o">-------&gt;|</span>
+<span class="w"> </span><span class="o">|</span><span class="w">            </span><span class="o">|</span><span class="w">                   </span><span class="o">|</span><span class="w">                     </span><span class="o">|</span><span class="w"> </span><span class="p">[</span><span class="mf">1.</span><span class="w"> </span><span class="n">Embed</span><span class="w"> </span><span class="n">Query</span><span class="p">]</span>
+<span class="w"> </span><span class="o">|</span><span class="w">            </span><span class="o">|</span><span class="w">                   </span><span class="o">|</span><span class="w">                     </span><span class="o">|</span><span class="w"> </span><span class="p">[</span><span class="mf">2.</span><span class="w"> </span><span class="n">Vector</span><span class="w"> </span><span class="n">Search</span><span class="p">]</span>
+<span class="w"> </span><span class="o">|</span><span class="w">            </span><span class="o">|</span><span class="w">                   </span><span class="o">|</span><span class="w">                     </span><span class="o">|</span><span class="w"> </span><span class="p">[</span><span class="mf">3.</span><span class="w"> </span><span class="n">Rerank</span><span class="p">]</span>
+<span class="w"> </span><span class="o">|</span><span class="w">            </span><span class="o">|</span><span class="w">                   </span><span class="o">|</span><span class="w">                     </span><span class="o">|</span><span class="w"> </span><span class="p">[</span><span class="mf">4.</span><span class="w"> </span><span class="n">Pack</span><span class="w"> </span><span class="n">Context</span><span class="p">]</span>
+<span class="w"> </span><span class="o">|</span><span class="w">            </span><span class="o">|</span><span class="w">                   </span><span class="o">|&lt;--</span><span class="p">(</span><span class="n">JSON</span><span class="w"> </span><span class="n">Resp</span><span class="p">)</span><span class="o">-------|</span>
+<span class="w"> </span><span class="o">|</span><span class="w">            </span><span class="o">|&lt;--</span><span class="p">(</span><span class="n">StdOut</span><span class="p">)</span><span class="o">--------|</span><span class="w">                     </span><span class="o">|</span>
+<span class="w"> </span><span class="o">|</span><span class="w">            </span><span class="o">|</span><span class="w">                   </span><span class="o">|</span><span class="w">                     </span><span class="o">|</span>
+<span class="w"> </span><span class="o">|</span><span class="w">            </span><span class="o">|--</span><span class="p">(</span><span class="n">Read</span><span class="w"> </span><span class="n">Context</span><span class="p">)</span><span class="o">--&gt;|</span><span class="w">                     </span><span class="o">|</span>
+<span class="w"> </span><span class="o">|</span><span class="w">            </span><span class="o">|--</span><span class="p">(</span><span class="n">Gen</span><span class="w"> </span><span class="n">Answer</span><span class="p">)</span><span class="o">----&gt;|</span><span class="w">                     </span><span class="o">|</span>
+<span class="w"> </span><span class="o">|&lt;-</span><span class="p">(</span><span class="n">Reply</span><span class="p">)</span><span class="o">--</span><span class="w"> </span><span class="o">|</span><span class="w">                   </span><span class="o">|</span><span class="w">                     </span><span class="o">|</span>
+</code></pre></div>
+
+<p><strong>性能瓶颈点：</strong></p>
+<ul>
+<li><strong>[1] Embed Query</strong>：如果在 CPU 上跑，可能需要 200ms-500ms。</li>
+<li><strong>[3] Rerank</strong>：这是最慢的一步。Cross-Encoder 如果处理 50 个文档，CPU 上可能需要 1-2 秒。</li>
+<li><strong>[Network]</strong>：如果 RAG Server 在云端，还要算上 RTT。</li>
+</ul>
+<hr />
+<h2 id="7">7. 本章小结</h2>
+<ol>
+<li><strong>架构分层</strong>：不要把所有逻辑写在一个文件里。Ingest/Index/Retrieve/Serve 应该解耦。</li>
+<li><strong>驻留优先</strong>：为了用户体验，尽量编写一个后台常驻服务（Daemon）来承载 Embedding 模型，而不是每次 CLI 调用都冷启动。</li>
+<li><strong>接口契约</strong>：使用严格的 JSON Schema 定义输入，使用带有清晰 XML 标签的格式返回输出。</li>
+<li><strong>数据流</strong>：不仅要传内容，还要传 <code>file_path</code> 和 <code>lines</code>，这是 CC 能够“引用”而不是“瞎编”的基础。</li>
+</ol>
+<hr />
+<h2 id="8">8. 练习题</h2>
+<h3 id="_1">基础题 (巩固概念)</h3>
+<ol>
+<li><strong>架构绘图</strong>：请在纸上画出，当用户新增一个 <code>.md</code> 文档时，数据是如何流经 Ingest 和 Index 层，最终到达 Vector DB 的？</li>
+<li><strong>接口设计</strong>：CC 需要知道检索结果的时效性。请修改 4.2 节的 <code>Response Structure</code>，增加一个字段来表示文件的“最后修改时间”。</li>
+<li><strong>组件选择</strong>：如果你的机器内存只有 8GB，且不能使用 GPU，你应该选择哪种 Rerank 策略？(A) 跑一个 500M 参数的 Cross-Encoder (B) 仅使用 Embedding 相似度，放弃 Rerank (C) 使用基于关键词匹配的简单打分。</li>
+</ol>
+<h3 id="_2">挑战题 (实战思考)</h3>
+<ol start="4">
+<li><strong>多项目隔离</strong>：你的 RAG 服务同时服务于 Project A 和 Project B。这两个项目都有 <code>utils.py</code>。如何设计 Index 结构和 Retrieve 接口，确保在 Project A 提问时不会搜到 Project B 的代码？</li>
+<li><strong>冷启动优化</strong>：如果你必须使用“临时命令模式”（CLI Mode），有什么办法能将 Embedding 模型的加载时间从 3 秒优化到 0.5 秒以内？（Hint: ONNX, Quantization, 或者是某种系统级缓存机制？）</li>
+<li><strong>上下文窗口溢出</strong>：CC 的上下文窗口很大（如 200k），但并非无限。如果在一次长对话中，CC 连续调用了 10 次搜索，每次都返回 5k tokens 的内容。作为架构师，你应该在 Serve 层设计什么机制来避免之前的检索结果把窗口挤爆？（Hint: 这个问题涉及 CC 侧的历史管理，但 RAG 端能否配合？）</li>
+<li><strong>流式传输</strong>：CC 支持工具调用的流式输出吗？如果支持，你的架构如何调整以实“边搜边吐”？如果不支持，这意味着什么？</li>
+</ol>
+<details>
+<summary>点击展开参考答案</summary>
+<ol>
+<li>
+<p><strong>架构绘图</strong>
+*   File Event -&gt; Watcher -&gt; Filter (.gitignore) -&gt; Parser (Extract Text) -&gt; Chunker -&gt; Embedding Model -&gt; Vector DB (Upsert).</p>
+</li>
+<li>
+<p><strong>接口设计</strong>
+*   在 <code>results</code> 数组的每个对象中增加 <code>"last_modified_iso": "2023-10-27T10:00:00Z"</code> 字段。</p>
+</li>
+<li>
+<p><strong>组件选择</strong>
+*   <strong>推荐 (B) 或 (C)</strong>。在 8GB 内存且无 GPU 的机器上跑 Cross-Encoder 会非常慢（可能超过 2-3 秒），严重影响体验。建议优化 Embedding 模型本身（使用 MTEB 排名靠前的轻量模型），或者使用混合检索（BM25+Vector）来替代重排层。</p>
+</li>
+<li>
+<p><strong>多项目隔离</strong>
+*   <strong>Index 侧</strong>：在 Vector DB 的 Metadata 中增加 <code>project_id</code> 或 <code>root_path</code> 字段。或者为每个项目创建一个独立的 Collection/Namespace。
+*   <strong>Retrieve 侧</strong>：输入契约中必须强制包含 <code>project_root</code>，查询时在向量库中执行 Filter 操作：<code>where project_root == input.project_root</code>。</p>
+</li>
+<li>
+<p><strong>冷启动优化</strong>
+*   <strong>ONNX Runtime</strong>：将 PyTorch 模型导出为 ONNX，启动速度快很多。
+*   <strong>量化 (Quantization)</strong>：使用 INT8 量化模型，减小模型体积，加快加载。
+*   <strong>mmap</strong>：某些库支持内存映射加载模型。
+*   <strong>架构规避</strong>：其实最好的办法是不要优化 CLI 冷启动，而是改用 Server 模式。</p>
+</li>
+<li>
+<p><strong>上下文窗口溢出</strong>
+*   这是一个 trick question。RAG 服务本身是无状态的，不知道“第几次调用”。
+*   <strong>解法 1（RAG 端）</strong>：提供 <code>summarize=True</code> 参数，返回摘要而不是全文。
+*   <strong>解法 2（CC 端/Prompt）</strong>：系统提示词应指示 CC “当获得新信息且旧信息不再相关时，要在内心独白中明确忽略旧 context”。
+*   <strong>解法 3（高级）</strong>：RAG 返回的结果带上 <code>id</code>，CC 下次查询时可以说 <code>exclude_ids=[...]</code>，但这增加了复杂性。通常依赖 CC 自身的上下文滑动窗口机制。</p>
+</li>
+<li>
+<p><strong>流式传输</strong>
+*   前大多数 Agent 框架（包括 CC）在工具调用时是<strong>等待完整返回</strong>的。这意味着架构必须是 Request-Response 模型。你不能“边搜边吐”。这意味着 Serve 层必须等所有步骤（包括 Rerank）做完才能一次性返回 JSON。这也是为什么延迟控制如此重要。</p>
+</li>
+</ol>
+</details>
+<hr />
+<h2 id="9-gotchas">9. 常见陷阱与错误 (Gotchas)</h2>
+<h3 id="1eager-loading">🔴 陷阱 1：Eager Loading 的诅咒</h3>
+<ul>
+<li><strong>现象</strong>：把所有库（Torch, Transformers, Numpy, VectorDB Client）都放在 Python 脚本顶层 import。</li>
+<li><strong>后果</strong>：哪怕用户只是想运行 <code>rag --help</code>，都要等 3 秒钟 import 库。</li>
+<li><strong>对策</strong>：在 Python 中使用 <strong>Lazy Import</strong>（在函数内部 import），或者将 CLI 解析逻辑与重量级业务逻辑分离。</li>
+</ul>
+<h3 id="2-gitignore">🔴 陷阱 2：忽略 <code>.gitignore</code></h3>
+<ul>
+<li><strong>现象</strong>：RAG 把 <code>node_modules</code> 或 <code>venv</code> 里的几万个库文件都索引了。</li>
+<li><strong>后果</strong>：索引极其缓慢，向量库体积爆炸，检索结果被第三方库代码淹没，搜不到用户写的代码。</li>
+<li><strong>对策</strong>：Ingest 层必须集成 <code>gitignore</code> 解析器（如 python 的 <code>pathspec</code> 库）。</li>
+</ul>
+<h3 id="3_1">🔴 陷阱 3：返回绝对路径</h3>
+<ul>
+<li><strong>现象</strong>：RAG 返回 <code>/Users/tom/projects/my-app/src/main.py</code>。</li>
+<li><strong>后果</strong>：CC 有时会感到困惑，特别是当它运行在容器或受限环境中时，或者当你在 Prompt 中使用相对路径指代文件时。</li>
+<li><strong>对策</strong>：始终返回<strong>相对于项目根目录的相对路径</strong>（<code>src/main.py</code>）。这样 CC 可以直接用这个路径去读文件或做 patch。</li>
+</ul>
+<h3 id="4json">🔴 陷阱 4：JSON 字符串转义地狱</h3>
+<ul>
+<li><strong>现象</strong>：代码片段中包含 <code>"</code> 或 <code>\</code> 或换行符，直接拼接进 JSON 导致格式错误。</li>
+<li><strong>后果</strong>：CC 报错 "Tool output parsing failed"。</li>
+<li><strong>对策</strong>：务必使用标准的 JSON 序列化库（如 <code>json.dumps</code>），<strong>严禁</strong>手动拼接字符串生成 JSON。</li>
+</ul>
+<hr />
+<p><a href="chapter3.html">&lt; 上一章：CC 数据完整拆解</a> | <a href="chapter5.html">下一章：数据摄取 &gt;</a></p>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter3.html" class="nav-link prev">← 第 3 章：CC 数据完整拆解——上下文堆栈、通信载荷与记忆模型</a><a href="chapter5.html" class="nav-link next">第 5 章：数据摄取——从代码/文档到可检索语料 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>

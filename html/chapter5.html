@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="./">
+    <title>第 5 章：数据摄取——从代码/文档到可检索语料</title>
+    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/highlight.css">
+    <script src="assets/script.js" defer></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']],
+                processEscapes: false,
+                packages: {'[+]': ['noerrors', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            loader: {
+                load: ['[tex]/noerrors', '[tex]/ams']
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3>目录</h3>
+                <button id="sidebar-toggle" class="sidebar-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="sidebar-search-input" placeholder="搜索..." autocomplete="off">
+            </div>
+            <div id="tree-container">
+                <nav class="tree-nav" role="tree">
+                    <div class="tree-item " >
+                        <a href="index.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">基于 CC 的外挂 RAG 中文教程（目录与导航）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter1.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 1 章：总览——什么是“基于 CC 的外挂 RAG”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter2.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 2 章：CC 的工作方式与扩展面概览（你可以“挂”在哪里）</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter3.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 3 章：CC 数据完整拆解——上下文堆栈、通信载荷与记忆模型</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter4.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 4 章：外挂 RAG 的架构设计——模块划分、接口契约与时序</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item active" >
+                        <a href="chapter5.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 5 章：数据摄取——从代码/文档到可检索语料</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter6.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 6 章：切分（Chunking）与索引策略——RAG 好坏的分水岭</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter7.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 7 章：向量化与向量库——Embedding 选择、存储结构与成本控制</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter8.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 8 章：检索与重排——从“能搜到”到“搜得准”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter9.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 9 章：与 CC 的集成实践——把外挂 RAG 变成 CC“可用的能力”</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter10.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 10 章：参考实现（端到端）——从 0 写一个最小可用外挂 RAG</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="chapter11.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">第 11 章：质量评估与回归测试——让 RAG 可量化、可迭代</span>
+                        </a>
+                    </div>
+                
+                    <div class="tree-item " >
+                        <a href="CLAUDE.html" class="tree-link">
+                            <span class="tree-icon">📄</span>
+                            <span class="tree-title">Untitled</span>
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </nav>
+        
+        <main class="content">
+            <article>
+                <h1 id="5">第 5 章：数据摄取——从代码/文档到可检索语料</h1>
+<h2 id="1">1. 开篇与目标</h2>
+<p>在 RAG 系统中，<strong>数据摄取 (Ingestion)</strong> 往往是最被低估，却最能决定系统上限的环节。很多人以为摄取就是 <code>open(file, 'r').read()</code>，但这在面向 <strong>Claude Code (CC)</strong> 的场景下是远远不够的。</p>
+<p>CC 不仅仅是一个回答问题的聊天机器人，它是一个<strong>Agent（智能体）</strong>。它会根据检索到的信息去执行 <code>ls</code>、<code>view</code>、<code>edit</code> 等命令。这意味着：</p>
+<ol>
+<li><strong>路径必须精准</strong>：如果你的 RAG 告诉 CC 某段代码在 <code>file.py</code>，但实际上它在 <code>src/utils/file.py</code>，CC 的 <code>edit</code> 命令就会失败。</li>
+<li><strong>上下文必须完整</strong>：代码不是孤立存在的，它依附于文件结构、Git 历史和模块依赖。</li>
+<li><strong>噪声必须极低</strong>：CC 的上下文窗口昂贵且有限，混入 <code>node_modules</code> 或压缩后的 JS 代码不仅浪费钱，还会干扰 CC 对项目架构的理解。</li>
+</ol>
+<p>本章的目标是构建一个<strong>工业级的数据摄取流水线 (Ingestion Pipeline)</strong>。我们将从杂乱的工程目录中提取出<strong>干净、标准化、富含元数据</strong>的“文档对象”，为下一章的切分（Chunking）做好准备。</p>
+<hr />
+<h2 id="2">2. 核心论述</h2>
+<h3 id="21-the-ingestion-pipeline">2.1 摄取流水线架构 (The Ingestion Pipeline)</h3>
+<p>一个健壮的摄取系统不仅仅是遍历文件，它是多道工序的组合。</p>
+<div class="codehilite"><pre><span></span><code><span class="k">[</span><span class="c"> 原始代码仓库 (Raw Repo) </span><span class="k">]</span>
+<span class="c">        |</span>
+<span class="c">        v</span>
+<span class="nb">+-----------------------+</span><span class="c">    </span><span class="nb">+-----------------------+</span><span class="c">    </span><span class="nb">+-----------------------+</span>
+<span class="c">| 1</span><span class="nt">.</span><span class="c"> 遍历与发现 (Scan)  | </span><span class="nb">-</span><span class="nv">&gt;</span><span class="c"> | 2</span><span class="nt">.</span><span class="c"> 过滤与黑名单 (Gate)| </span><span class="nb">-</span><span class="nv">&gt;</span><span class="c"> | 3</span><span class="nt">.</span><span class="c"> 类型检测 (Detect)  |</span>
+<span class="c">| </span><span class="nb">-</span><span class="c"> os</span><span class="nt">.</span><span class="c">walk / glob      |    | </span><span class="nb">-</span><span class="c"> </span><span class="nt">.</span><span class="c">gitignore 解析     |    | </span><span class="nb">-</span><span class="c"> 扩展名映射          |</span>
+<span class="c">| </span><span class="nb">-</span><span class="c"> 符号链接处理        |    | </span><span class="nb">-</span><span class="c"> </span><span class="nt">.</span><span class="c">ragignore (自定义) |    | </span><span class="nb">-</span><span class="c"> libmagic / 只有文本 |</span>
+<span class="c">| </span><span class="nb">-</span><span class="c"> Git 变更检测 (增量) |    | </span><span class="nb">-</span><span class="c"> 大文件/二进制熔断   |    | </span><span class="nb">-</span><span class="c"> 编码探测 (UTF</span><span class="nb">-</span><span class="c">8?)   |</span>
+<span class="nb">+-----------------------+</span><span class="c">    </span><span class="nb">+-----------------------+</span><span class="c">    </span><span class="nb">+-----------------------+</span>
+<span class="c">                                                                     |</span>
+<span class="c">        </span><span class="nb">+------------------------------------------------------------+</span>
+<span class="c">        |</span>
+<span class="c">        v</span>
+<span class="nb">+-----------------------+</span><span class="c">    </span><span class="nb">+-----------------------+</span><span class="c">    </span><span class="nb">+-----------------------+</span>
+<span class="c">| 4</span><span class="nt">.</span><span class="c"> 清洗与标准化 (ETL) | </span><span class="nb">-</span><span class="nv">&gt;</span><span class="c"> | 5</span><span class="nt">.</span><span class="c"> 元数据提取 (Meta)  | </span><span class="nb">-</span><span class="nv">&gt;</span><span class="c"> | 6</span><span class="nt">.</span><span class="c"> 统一封装 (Pack)  |</span>
+<span class="c">| </span><span class="nb">-</span><span class="c"> 移除 BOM 头         |    | </span><span class="nb">-</span><span class="c"> 相对路径 (关键!)    |    | </span><span class="nb">-</span><span class="c"> 生成 Document 对象  |</span>
+<span class="c">| </span><span class="nb">-</span><span class="c"> 统一换行符 (\n)     |    | </span><span class="nb">-</span><span class="c"> 修改时间 / Git Info |    | </span><span class="nb">-</span><span class="c"> 附加 Hash 签名      |</span>
+<span class="c">| </span><span class="nb">-</span><span class="c"> PII 脱敏 (可选)     |    | </span><span class="nb">-</span><span class="c"> 语言标识 (Python</span><span class="nt">..</span><span class="c">) |    | </span><span class="nb">-</span><span class="c"> 准备进入 Chunking   |</span>
+<span class="nb">+-----------------------+</span><span class="c">    </span><span class="nb">+-----------------------+</span><span class="c">    </span><span class="nb">+-----------------------+</span>
+<span class="c">        |</span>
+<span class="c">        v</span>
+<span class="c"> </span><span class="k">[</span><span class="c"> 待切分的标准化文档列表 </span><span class="k">]</span>
+</code></pre></div>
+
+<h3 id="22">2.2 过滤策略：什么是“噪声”？</h3>
+<p>在 RAG 中，<strong>少即是多</strong>。我们需要维护两层过滤网：</p>
+<h4 id="the-gitignore-logic">第一层：通用工程过滤 (The ".gitignore" Logic)</h4>
+<p>绝大多数情况下，<code>git</code> 忽略的文件，RAG 也应该忽略。</p>
+<ul>
+<li><strong>依赖库</strong>：<code>node_modules/</code>, <code>venv/</code>, <code>site-packages/</code>, <code>target/dependency/</code>。<ul>
+<li><em>原因</em>：这些是第三方代码，体积巨大。除非你的 RAG 是为了做“全网代码检索”，否则不要索引它们。CC 需要修改的是你的代码，不是 React 的源码。</li>
+</ul>
+</li>
+<li><strong>构建产物</strong>：<code>dist/</code>, <code>build/</code>, <code>bin/</code>, <code>obj/</code>, <code>__pycache__/</code>, <code>.class</code>。<ul>
+<li><em>原因</em>：这是源码的衍生品，不可读且不可逆。</li>
+</ul>
+</li>
+<li><strong>系统文件</strong>：<code>.DS_Store</code>, <code>Thumbs.db</code>。</li>
+</ul>
+<h4 id="rag-the-ragignore-logic">第二层：RAG 专用过滤 (The ".ragignore" Logic)</h4>
+<p>有些文件 <code>git</code> 需要，但 RAG 不需要（或者读不懂）。建议在项目根目录维护一个 <code>.ragignore</code> 列表。</p>
+<ul>
+<li><strong>锁文件</strong>：<code>package-lock.json</code>, <code>yarn.lock</code>, <code>go.sum</code>。<ul>
+<li><em>特征</em>：包含成千上万行 Hash 值。</li>
+<li><em>处理</em>：直接屏蔽。它们对语义理解毫无帮助，且会迅速填满 Token 窗口。</li>
+</ul>
+</li>
+<li><strong>大型静态资源</strong>：<code>.svg</code> (除非你需要检索图标代码), <code>.json</code> (如果是大型数据转储), <code>.csv</code> (大数据集)。</li>
+<li><strong>压缩/混淆代码</strong>：<code>jquery.min.js</code>。一行代码 50KB 长，没有任何语义价值。</li>
+</ul>
+<h3 id="23-etl">2.3 解析策略：针对不同源的 ETL</h3>
+<h4 id="a-source-code">A. 代码文件 (Source Code)</h4>
+<ul>
+<li><strong>编码修复</strong>：这是最容易崩的地方。不要假设所有文件都是 UTF-8。建议使用 <code>chardet</code> 或类似库进行探测。如果检测到二进制或无法解码，<strong>Fail fast</strong>（跳过并记录日志），不要让整个流程崩溃。</li>
+<li><strong>语言标记</strong>：建立严格的 <code>扩展名 -&gt; 编程语言</code> 映射表（例如 <code>.rs</code> -&gt; <code>Rust</code>）。这个 <code>language</code> 字段后续会用于 Embedding 模型的选择（某些模型对特定语言优化）以及 Markdown 代码块的渲染。</li>
+</ul>
+<h4 id="b-jsonyamltoml">B. 结构化文件 (JSON/YAML/TOML)</h4>
+<p>CC 阅读大段 JSON 很吃力。如果必须索引配置文件（如 <code>package.json</code> 或 k8s YAML），建议做<strong>扁平化处理</strong>或<strong>白名单提取</strong>。</p>
+<ul>
+<li>
+<p><strong>策略 1：白名单</strong>
+    对于 <code>package.json</code>，只提取 <code>scripts</code> 和 <code>dependencies</code>，丢弃 <code>devDependencies</code> 或其他元数据。</p>
+</li>
+<li>
+<p><strong>策略 2：路径扁平化 (Flattening)</strong>
+    将深层嵌套的 JSON 转换为“路径-值”对的文本行，更利于向量检索。</p>
+<ul>
+<li><em>原数据</em>：<code>{"server": {"port": 8080, "host": "0.0.0.0"}}</code></li>
+<li><em>转换后</em>：</li>
+</ul>
+</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>server.port: 8080
+server.host: 0.0.0.0
+</code></pre></div>
+
+<h4 id="c-markdown">C. 文档与 Markdown</h4>
+<ul>
+<li><strong>清理</strong>：移除纯装饰性的 HTML 标签（如 <code>&lt;div align="center"&gt;</code>，徽章图片链接）。</li>
+<li><strong>链接重写</strong>：Markdown 中的相对链接 <code>[Docs](./docs/intro.md)</code> 在 RAG 检索出的片段中会失效。<ul>
+<li><em>高级技巧</em>：在摄取阶段，将相对链接转换为包含“文件名”文本描述，或者保留原样但在元数据中记录依赖关系。</li>
+</ul>
+</li>
+</ul>
+<h3 id="24-metadata-enrichment-cc">2.4 元数据增强 (Metadata Enrichment) —— CC 的生命线</h3>
+<p>这是本章最重要的部分。<strong>没有元数据的 Chunk 是一座孤岛。</strong>
+当 CC 拿到一个代码片段时，它需要知道“我在哪”、“我是谁”、“我什么时候来的”。</p>
+<p>以下是<strong>必须</strong>附加到每个文档对象上的元数据字段：</p>
+<p>| 字段名 | 必选/可选 | 描述与用途 |</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">字段名</th>
+<th style="text-align: left;">必选/可选</th>
+<th style="text-align: left;">描述与用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>file_path</code></strong></td>
+<td style="text-align: left;"><strong>核心</strong></td>
+<td style="text-align: left;"><strong>相对于项目根目录的路径</strong> (如 <code>src/auth/login.ts</code>)。CC 的 <code>edit_file</code> 工具直接依赖此字段。<strong>绝对不要只存文件名。</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>file_name</code></td>
+<td style="text-align: left;">必选</td>
+<td style="text-align: left;">文件名 (如 <code>login.ts</code>)。用于文件名关键词匹配。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>file_type</code></td>
+<td style="text-align: left;">必选</td>
+<td style="text-align: left;">扩展名或语言 (如 <code>typescript</code>)。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>mod_time</code></td>
+<td style="text-align: left;">必选</td>
+<td style="text-align: left;">最后修改时间戳。用于判断代码新鲜度，防止 CC 引用过时的废弃代码。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>repo_name</code></td>
+<td style="text-align: left;">可选</td>
+<td style="text-align: left;">仓库名。如果你是多仓库 RAG，这字段用于隔离上下文。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>git_hash</code></td>
+<td style="text-align: left;">可选</td>
+<td style="text-align: left;">当前文件的 Git Commit Hash。用于版本溯源。</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>git_last_msg</code></td>
+<td style="text-align: left;">高级</td>
+<td style="text-align: left;">最后一次提交的 Commit Message。这非常有价值，它告诉了 CC <strong>"这段代码最近为什么被修改"</strong> (例如 "Fix NPE in login")。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="25-incremental-ingestion">2.5 增量摄取 (Incremental Ingestion) 策略</h3>
+<p>对于大项目，每次全量扫描是不现实的。你需要维护一个轻量级的 <strong>索引状态库 (State Store)</strong>。</p>
+<p><strong>算法流程：</strong></p>
+<ol>
+<li><strong>Walk</strong>：遍历文件系统，获取 <code>(path, mtime, size)</code> 元组列表。</li>
+<li><strong>Diff</strong>：<ul>
+<li>如果是新路径 -&gt; 标记为 <code>ADDED</code>。</li>
+<li>如果路径存在但 <code>mtime</code> 变了 -&gt; 标记为 <code>MODIFIED</code>。</li>
+<li>如果状态库中有但文件系统没了 -&gt; 标记为 <code>DELETED</code>。</li>
+</ul>
+</li>
+<li><strong>Action</strong>：<ul>
+<li><code>ADDED/MODIFIED</code> -&gt; 进入解析、切分、Embedding 流程，写入向量库。</li>
+<li><code>DELETED</code> -&gt; 根据 <code>file_path</code> 从向量库中删除所有相关 chunk。</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h2 id="3">3. 本章小结</h2>
+<ul>
+<li><strong>路即正义</strong>：对于 CC 而言，<code>file_path</code> 的准确性与代码内容同等重要。务必使用项目根目录相对路径。</li>
+<li><strong>清洗大于模型</strong>：把 <code>node_modules</code> 和 <code>package-lock.json</code> 喂给最好的模型也是浪费。好的过滤规则能让 RAG 效果翻倍。</li>
+<li><strong>Fail Safe</strong>：处理编码错误和二进制文件时要优雅降级，不要阻塞流水线。</li>
+<li><strong>元数据先行</strong>：在文本切分之前，先把 Git 信息、时间戳等元数据“焊”在文档对象上。</li>
+</ul>
+<hr />
+<h2 id="4">4. 练习题</h2>
+<h3 id="50">基础题 (50%)</h3>
+<p><strong>Q1. 过滤器配置 (Rule of Thumb)</strong>
+你正在编写一个 Python 脚本来遍历目录。请根据以下文件列表，写出过滤逻辑（伪代码或思路），说明处理方式（保留/丢弃/特殊处理）及理由。</p>
+<ol>
+<li><code>src/main.py</code></li>
+<li><code>.env.local</code></li>
+<li><code>tests/test_api.py</code></li>
+<li><code>docs/images/arch.png</code></li>
+<li><code>requirements.txt</code></li>
+<li><code>venv/lib/python3.9/site-packages/requests/...</code></li>
+</ol>
+<details>
+<summary>点击查看参考答案</summary>
+<p><strong>参考答案：</strong></p>
+<ol>
+<li><strong><code>src/main.py</code> -&gt; 保留</strong>。核心源码。</li>
+<li><strong><code>.env.local</code> -&gt; 丢弃 (高危)</strong>。包含敏感密钥，绝对禁止入库。建议在代码中硬编码正则 <code>^\.env.*</code> 进行过滤。</li>
+<li><strong><code>tests/test_api.py</code> -&gt; 保留</strong>。测试代码是理解业务逻辑的绝佳文档，CC 经常通过阅读测试来理解如何调用 API。</li>
+<li><strong><code>docs/images/arch.png</code> -&gt; 丢弃</strong>。二进制图像，文本 RAG 无法处理（除非你有多模态模型，否则作为噪声处理）。</li>
+<li><strong><code>requirements.txt</code> -&gt; 保留</strong>。重要的依赖元数据。</li>
+<li><strong><code>venv/...</code> -&gt; 丢弃</strong>。属于第三方库环境，体积大且非用户代码。</li>
+</ol>
+</details>
+<p><br></p>
+<p><strong>Q2. 元数据结构设计</strong>
+CC 用户提问：“修改一下登录页面的验证逻辑”。
+检索系统找到了 <code>login.ts</code>。为了让 CC 能成功执行修改，你的 Document 对象（在进入向量库前）的 JSON 结构应该长什么样？请写出一个示例 JSON。</p>
+<details>
+<summary>点击查看参考答案</summary>
+<p><strong>参考答案：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;content&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;export function validateLogin(user) { ... }&quot;</span><span class="p">,</span><span class="w"> </span><span class="c1">// 实际内容</span>
+<span class="w">  </span><span class="nt">&quot;metadata&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;file_path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;frontend/src/pages/login/login.ts&quot;</span><span class="p">,</span><span class="w"> </span><span class="c1">// 关键：相对路径，CC edit_file 用</span>
+<span class="w">    </span><span class="nt">&quot;file_name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;login.ts&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;language&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;typescript&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;last_modified&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2023-10-27T10:00:00Z&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;source&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;local_repo&quot;</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;frontend/src/pages/login/login.ts&quot;</span><span class="w"> </span><span class="c1">// ID 通常建议用路径哈希或路径本身，方便去重</span>
+<span class="p">}</span>
+</code></pre></div>
+
+</details>
+<p><br></p>
+<p><strong>Q3. 编码灾难</strong>
+你的扫描器在读取一个古老的 <code>GB2312</code> 编码的中文注释文件时崩溃了。请写出一段 Python 伪代码，展示如何健壮地读取文件内容（尝试 UTF-8，失败则尝试其他或忽略）。</p>
+<details>
+<summary>点击查看参考答案</summary>
+<p><strong>参考答案：</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span> <span class="nf">safe_read</span><span class="p">(</span><span class="n">file_path</span><span class="p">):</span>
+    <span class="c1"># 优先级 1: UTF-8 (绝大多数情况)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file_path</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">&#39;utf-8&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">UnicodeDecodeError</span><span class="p">:</span>
+        <span class="k">pass</span>
+
+    <span class="c1"># 优先级 2: 试常见的旧编码 (GBK, Latin-1)</span>
+    <span class="k">for</span> <span class="n">encoding</span> <span class="ow">in</span> <span class="p">[</span><span class="s1">&#39;gb18030&#39;</span><span class="p">,</span> <span class="s1">&#39;latin-1&#39;</span><span class="p">]:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file_path</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="n">encoding</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+                <span class="n">content</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Warning: </span><span class="si">{</span><span class="n">file_path</span><span class="si">}</span><span class="s2"> read as </span><span class="si">{</span><span class="n">encoding</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="k">return</span> <span class="n">content</span>
+        <span class="k">except</span> <span class="ne">UnicodeDecodeError</span><span class="p">:</span>
+            <span class="k">continue</span>
+
+    <span class="c1"># 优先级 3: 放弃，返回空或 None，记录错误日志</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Error: Failed to decode </span><span class="si">{</span><span class="n">file_path</span><span class="si">}</span><span class="s2">. Skipping.&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="kc">None</span> 
+</code></pre></div>
+
+<p><em>注：生产环境建议使用 <code>chardet</code> 库检测，但上述 fallback 逻辑是必备的兜底。</em></p>
+</details>
+<hr />
+<h3 id="50_1">挑战题 (50%)</h3>
+<p><strong>Q4. 单体大仓 (Monorepo) 的隔离策略</strong>
+你的公司有一个巨大的 Monorepo，里面包含 <code>mobile-app</code> (React Native), <code>backend-api</code> (Go), <code>data-pipeline</code> (Python) 三个完全独立的项目。
+如果用户问 CC：“如何启动服务器？”，简单的 RAG 可能会检索到三个项目的启动脚本，导致 CC 困惑。
+请在<strong>摄取阶段</strong>设计一种元数据策略，并在检索阶段配合使用，来解决这个问题。</p>
+<p><strong>提示</strong>：思考 <code>domain</code> 或 <code>project_scope</code> 字段。</p>
+<details>
+<summary>点击查看参考答案</summary>
+<p><strong>参考答案：</strong></p>
+<p><strong>摄取阶段 (Ingestion)</strong>:
+分析文件路径的前缀。</p>
+<ul>
+<li>如果路径以 <code>backend-api/</code> 开头，给文档打上元数据 <code>project: backend</code>。</li>
+<li>如果路径以 <code>mobile-app/</code> 开头，打上 <code>project: mobile</code>。</li>
+<li>如果是根目录通用的（如 <code>README.md</code>），可以打上 <code>project: global</code> 或包含所有标签。</li>
+</ul>
+<p><strong>检索/交互阶段 (Retrieval)</strong>:</p>
+<ol>
+<li><strong>隐式推断</strong>：如果用户当前打开的文件在 <code>backend-api/</code> 目录下（CC 上下文通常包含当前工作目录或活跃文件），则在检索时自动添加过滤器 <code>filter={project: backend}</code>。</li>
+<li><strong>显式询问</strong>：如果在根目录，RAG 可以返回各个项目的摘要，或者 CC 可能会追问“你想启动哪个服务器？”（前提是你的 System Prompt 鼓励澄清）。</li>
+</ol>
+</details>
+<p><br></p>
+<p><strong>Q5. 敏感信息扫描 (Secret Scanning)</strong>
+为了防止 RAG 成为泄密源，你需要在摄取阶段实现一个简易的“敏感信息熔断器”。
+请列出至少 3 种需要检测的正则模式（概念即可），并设计：如果在一个 1000 行的代码文件中发现了 1 个密钥，你是选择<strong>丢弃整个文件</strong>，还是<strong>仅仅掩盖那一行</strong>？请阐述理由（从安全性 vs 实用性角度）。</p>
+<details>
+<summary>点击查看参考答案</summary>
+<p><strong>参考答案：</strong></p>
+<p><strong>正则模式</strong>：</p>
+<ol>
+<li><code>AWS_ACCESS_KEY_ID = "AKIA..."</code> (特定格式)</li>
+<li><code>-----BEGIN RSA PRIVATE KEY-----</code> (私钥头)</li>
+<li><code>api_key = "sk-..."</code> (常见的 API Key 模式)</li>
+</ol>
+<p><strong>策略选择：掩盖那一行 (Redaction/Masking) 通常优于 丢弃整个文件。</strong></p>
+<ul>
+<li><strong>理由</strong>：<ul>
+<li><strong>实用性</strong>：一个 1000 行的核心逻辑文件（如 <code>config.py</code>）可能包含大量重要的配置逻辑，只有 1 行是敏感的 Password。如果丢弃整个文件，RAG 就会对该模块“失明”，导致 CC 法回答相关架构问题。</li>
+<li><strong>安全性</strong>：将敏感行替换为 <code>&lt;REDACTED_SECRET&gt;</code>。</li>
+<li><strong>例外</strong>：如果是 <code>.pem</code>, <code>id_rsa</code>, <code>.p12</code> 这种<strong>纯密钥文件</strong>，应直接丢弃整个文件。</li>
+</ul>
+</li>
+</ul>
+</details>
+<p><br></p>
+<p><strong>Q6. 上下文增强：Git Blame 的妙用</strong>
+普通的 RAG 只看代码现在的样子。但 CC 有时需要知道“谁最近改了这里”或者“这个改动是为了修复什么 Bug”。
+请设计一个流程，在摄取代码文件时，如何利用 <code>git</code> 命令提取信息并将其转化为 RAG 可用的文本数据？
+你需要构造一段文本，这段文本会被加到 chunk 的末尾或开头，给 LLM 提供额外的背景。</p>
+<details>
+<summary>点击查看参考答案</summary>
+<p><strong>参考答案：</strong></p>
+<p><strong>流程</strong>：</p>
+<ol>
+<li>在扫描到文件（如 <code>utils.py</code>）时，执行 <code>git log -n 1 --pretty=format:"%an|%s|%cd" -- path/to/utils.py</code>。</li>
+<li>获取输出：<code>Alice|Fix NPE in user inputs|2023-10-10</code>。</li>
+<li><strong>构造增强文本 (Context Header)</strong>：
+    在将文件容送入 Embedding 之前，在文件头部插入一段注释风格的描述：</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>---
+File: src/utils.py
+Last Modified By: Alice
+Last Commit: Fix NPE in user inputs (2023-10-10)
+---
+[代码内容...]
+</code></pre></div>
+
+<p><strong>价值</strong>：
+当用户问“为什么这里要判空？”时，即便代码里没写注释，RAG 检索到的这段 Commit Message 也能让 CC 推断出“哦，这是为了修复之前的 NPE Bug”。</p>
+</details>
+<hr />
+<h2 id="5-gotchas">5. 常见陷阱与错误 (Gotchas)</h2>
+<ol>
+<li>
+<p><strong>符号链接死循环 (Symlink Loops)</strong></p>
+<ul>
+<li><em>现象</em>：扫描程序卡死，内存暴涨。</li>
+<li><em>原因</em>：<code>folder_a</code> 包含一个指向 <code>folder_b</code> 的链接，而 <code>folder_b</code> 又链回 <code>folder_a</code>。</li>
+<li><em>解决</em>：使用 <code>os.walk(followlinks=False)</code>（默认通常是 False，但要注意检查）。或者维护一个 <code>visited_inodes</code> 集合，记录已访问文件的 inode 编号。</li>
+</ul>
+</li>
+<li>
+<p><strong>忽略了 <code>.gitignore</code> 的层级性</strong></p>
+<ul>
+<li><em>现象</em>：根目录 <code>.gitignore</code> 过滤了，但子模或嵌套目录里的 <code>.gitignore</code> 规则没生效。</li>
+<li><em>解决</em>：简单的读取根目录 <code>.gitignore</code> 是不够的。标准的 Git 行为是级联的。建议直接调用 <code>git ls-files</code> 命令来获取文件列表，而不是自己重新实现一套 <code>.gitignore</code> 解析逻辑。这是最稳妥的“不做重复造轮子”的方法。</li>
+</ul>
+</li>
+<li>
+<p><strong>错误的相对路径</strong></p>
+<ul>
+<li><em>现象</em>：在 Docker 或不同机器上构建索引时，记录了绝对路径 <code>/app/code/src/main.py</code>。</li>
+<li><em>后果</em>：当 CC 在用户的本地机器 <code>/Users/bob/code</code> 上运行时，RAG 返回的路径不匹配，CC 找不到文件。</li>
+<li><em>解决</em>：<strong>永远只存储相对于项目根目录 (Repository Root) 的路径</strong>。</li>
+</ul>
+</li>
+<li>
+<p><strong>把 Minified JS 当作源码</strong></p>
+<ul>
+<li><em>现象</em>：检索出了 <code>jquery.min.js</code> 的片段，内容是一行 10 万个字符的乱码。</li>
+<li><em>解决</em>：设置单行最大字符数限制（如单行超过 500 字符则视为 Minified/Binary），或者根据 <code>.min.</code> 命名惯例过滤。</li>
+</ul>
+</li>
+<li>
+<p><strong>频繁的全量索引</strong></p>
+<ul>
+<li><em>现象</em>：每次写代码都触发 RAG 重建，导致 CPU 占用过高，电脑卡顿。</li>
+<li><em>解决</em>：摄取应该是一个<strong>低频全量 + 高频增量</strong>的过程，或者由用户手动触发（“Refresh Context”）。对于本地外挂 RAG，监听文件系统变更事件（File Watcher）来更新索引是一个好主意，但要记得加<strong>防抖 (Debounce)</strong>。</li>
+</ul>
+</li>
+</ol>
+            </article>
+            
+            <nav class="page-nav"><a href="chapter4.html" class="nav-link prev">← 第 4 章：外挂 RAG 的架构设计——模块划分、接口契约与时序</a><a href="chapter6.html" class="nav-link next">第 6 章：切分（Chunking）与索引策略——RAG 好坏的分水岭 →</a></nav>
+        </main>
+    </div>
+</body>
+</html>
